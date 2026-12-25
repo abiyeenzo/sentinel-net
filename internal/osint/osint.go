@@ -502,7 +502,7 @@ func collectDomainDNS(ctx context.Context, r DNSResolver, host, apex string, dst
 			posture.SPFRecord = txt
 			switch {
 			case strings.Contains(low, "+all"):
-				posture.SPFPolicy = "+all (dangereux : tout serveur autorise)"
+				posture.SPFPolicy = "+all (dangereux : tout serveur autorisé)"
 				posture.PermissiveSPF = true
 			case strings.Contains(low, "?all"):
 				posture.SPFPolicy = "?all (neutre)"
@@ -1113,7 +1113,7 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 				Category:       "email-spoofing",
 				Title:          "Enregistrement SPF absent sur un domaine disposant de serveurs MX",
 				Evidence:       fmt.Sprintf("Domaine %s (%d MX)", rep.ApexDomain, len(rep.DNS.MX)),
-				Recommendation: "Publier un enregistrement TXT v=spf1 listant explicitement les serveurs d'envoi autorises.",
+				Recommendation: "Publier un enregistrement TXT v=spf1 listant explicitement les serveurs d'envoi autorisés.",
 			})
 		}
 
@@ -1123,7 +1123,7 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 				Category:       "email-spoofing",
 				Title:          "Politique DMARC (_dmarc) absente",
 				Evidence:       "_dmarc." + rep.ApexDomain + " introuvable",
-				Recommendation: "Configurer un enregistrement TXT _dmarc avec p=quarantine ou p=reject pour bloquer l'usurpation d'identite.",
+				Recommendation: "Configurer un enregistrement TXT _dmarc avec p=quarantine ou p=reject pour bloquer l'usurpation d'identité.",
 			})
 		} else if strings.HasPrefix(es.DMARCPolicy, "none") {
 			notes = append(notes, FindingNote{
@@ -1131,7 +1131,7 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 				Category:       "email-spoofing",
 				Title:          "DMARC en mode surveillance seule (p=none)",
 				Evidence:       es.DMARCRecord,
-				Recommendation: "Apres analyse des rapports RUA, faire evoluer la politique DMARC vers p=quarantine puis p=reject.",
+				Recommendation: "Après analyse des rapports RUA, faire évoluer la politique DMARC vers p=quarantine puis p=reject.",
 			})
 		}
 	}
@@ -1140,9 +1140,9 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 		notes = append(notes, FindingNote{
 			Severity:       "low",
 			Category:       "dns-integrity",
-			Title:          "DNSSEC non active sur le domaine (delegationSigned=false)",
+			Title:          "DNSSEC non activé sur le domaine (delegationSigned=false)",
 			Evidence:       rep.RDAP.DomainName,
-			Recommendation: "Activer la signature DNSSEC aupres du bureau d'enregistrement et de l'hebergeur DNS.",
+			Recommendation: "Activer la signature DNSSEC aupres du bureau d'enregistrement et de l'hébergeur DNS.",
 		})
 	}
 
@@ -1157,9 +1157,9 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 			notes = append(notes, FindingNote{
 				Severity:       "medium",
 				Category:       "attack-surface",
-				Title:          "Sous-domaines d'administration ou de preproduction visibles dans les journaux CT",
+				Title:          "Sous-domaines d'administration ou de préproduction visibles dans les journaux CT",
 				Evidence:       strings.Join(sensitive, ", "),
-				Recommendation: "Verifier que ces environnements ne sont pas accessibles publiquement sans VPN ou authentification forte.",
+				Recommendation: "Vérifier que ces environnements ne sont pas accessibles publiquement sans VPN ou authentification forte.",
 			})
 		}
 	}
@@ -1170,7 +1170,7 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 			Category:       "vulnerability-disclosure",
 			Title:          "Fichier /.well-known/security.txt absent (RFC 9116)",
 			Evidence:       rep.Web.URL,
-			Recommendation: "Publier un fichier /.well-known/security.txt indiquant le canal officiel de signalement de vulnerabilites.",
+			Recommendation: "Publier un fichier /.well-known/security.txt indiquant le canal officiel de signalement de vulnérabilités.",
 		})
 	}
 

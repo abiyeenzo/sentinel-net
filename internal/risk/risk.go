@@ -100,15 +100,15 @@ var rulesCatalog = map[string]RuleSpec{
 		Severity:         "critical",
 		Weight:           30,
 		ShortDescription: "Service d'administration distante en clair expose (Telnet / r-services)",
-		Help:             "Desactiver Telnet/rlogin/rsh et imposer SSHv2 avec authentification par cle.",
+		Help:             "Désactiver Telnet/rlogin/rsh et imposer SSHv2 avec authentification par clé.",
 	},
 	"SN-CRIT-002": {
 		ID:               "SN-CRIT-002",
 		Name:             "ExposedContainerControlPlane",
 		Severity:         "critical",
 		Weight:           35,
-		ShortDescription: "API de demon conteneur ou orchestrateur exposee sans TLS",
-		Help:             "Ne jamais exposer Docker TCP (2375) ou Kubelet RO (10255) sur le reseau; exiger mTLS et filtrage pare-feu.",
+		ShortDescription: "API de demon conteneur ou orchestrateur exposée sans TLS",
+		Help:             "Ne jamais exposer Docker TCP (2375) ou Kubelet RO (10255) sur le réseau; exiger mTLS et filtrage pare-feu.",
 	},
 	"SN-CRIT-003": {
 		ID:               "SN-CRIT-003",
@@ -123,40 +123,40 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "DirectDatabaseExposure",
 		Severity:         "high",
 		Weight:           20,
-		ShortDescription: "Base de donnees, cache memoire ou moteur d'indexation directement joignable",
-		Help:             "Lier le service a 127.0.0.1 ou un VLAN backend dedie, activer l'authentification forte et TLS.",
+		ShortDescription: "Base de données, cache mémoire ou moteur d'indexation directement joignable",
+		Help:             "Lier le service à 127.0.0.1 ou un VLAN backend dédié, activer l'authentification forte et TLS.",
 	},
 	"SN-HIGH-002": {
 		ID:               "SN-HIGH-002",
 		Name:             "LateralMovementSurface",
 		Severity:         "high",
 		Weight:           18,
-		ShortDescription: "Protocole de partage fichier ou RPC sensible aux mouvements lateraux expose",
-		Help:             "Restreindre SMB/RPC/NFS/rsync aux sous-reseaux d'administration autorises et imposer la signature SMB.",
+		ShortDescription: "Protocole de partagé fichier ou RPC sensible aux mouvements latéraux expose",
+		Help:             "Restreindre SMB/RPC/NFS/rsync aux sous-réseaux d'administration autorisés et imposer la signature SMB.",
 	},
 	"SN-HIGH-003": {
 		ID:               "SN-HIGH-003",
 		Name:             "ExposedGraphicalOrOOBAdmin",
 		Severity:         "high",
 		Weight:           18,
-		ShortDescription: "Interface d'administration graphique ou hors-bande exposee (RDP / VNC / IPMI / WinRM)",
-		Help:             "Isoler RDP, VNC, IPMI et WinRM derriere un bastion VPN et activer NLA/MFA.",
+		ShortDescription: "Interface d'administration graphique ou hors-bande exposée (RDP / VNC / IPMI / WinRM)",
+		Help:             "Isoler RDP, VNC, IPMI et WinRM derrière un bastion VPN et activer NLA/MFA.",
 	},
 	"SN-HIGH-004": {
 		ID:               "SN-HIGH-004",
 		Name:             "ExposedIndustrialOrIoTProtocol",
 		Severity:         "high",
 		Weight:           18,
-		ShortDescription: "Protocole industriel (OT/SCADA) ou IoT non chiffre accessible sur le reseau",
-		Help:             "Cloisonner les equipements OT/IoT dans un sous-reseau dedie avec filtrage strict.",
+		ShortDescription: "Protocole industriel (OT/SCADA) ou IoT non chiffré accessible sur le réseau",
+		Help:             "Cloisonner les équipements OT/IoT dans un sous-réseau dédié avec filtrage strict.",
 	},
 	"SN-HIGH-005": {
 		ID:               "SN-HIGH-005",
 		Name:             "DeprecatedTLSProtocol",
 		Severity:         "high",
 		Weight:           20,
-		ShortDescription: "Protocole TLS obsolete negocie (TLS 1.0 ou TLS 1.1)",
-		Help:             "Desactiver TLS 1.0 et TLS 1.1; imposer TLS 1.2 minimum et privilegier TLS 1.3.",
+		ShortDescription: "Protocole TLS obsolète négocié (TLS 1.0 ou TLS 1.1)",
+		Help:             "Désactiver TLS 1.0 et TLS 1.1; imposer TLS 1.2 minimum et privilégier TLS 1.3.",
 	},
 	"SN-MED-001": {
 		ID:               "SN-MED-001",
@@ -171,16 +171,16 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "UntrustedOrSelfSignedTLS",
 		Severity:         "medium",
 		Weight:           10,
-		ShortDescription: "Certificat TLS auto-signe ou chaine de certification non validee",
-		Help:             "Deployer un certificat signe par une autorite reconnue ou installer la racine PKI interne.",
+		ShortDescription: "Certificat TLS auto-signe ou chaîne de certification non validée",
+		Help:             "Déployer un certificat signe par une autorité reconnue ou installer la racine PKI interne.",
 	},
 	"SN-MED-003": {
 		ID:               "SN-MED-003",
 		Name:             "ExpiringSoonTLSCertificate",
 		Severity:         "medium",
 		Weight:           10,
-		ShortDescription: "Certificat TLS arrivant a expiration sous 30 jours",
-		Help:             "Planifier le renouvellement anticipe du certificat avant interruption de service.",
+		ShortDescription: "Certificat TLS arrivant à expiration sous 30 jours",
+		Help:             "Planifier le renouvellement anticipé du certificat avant interruption de service.",
 	},
 	"SN-MED-004": {
 		ID:               "SN-MED-004",
@@ -195,7 +195,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "MissingHTTPSecurityHeaders",
 		Severity:         "low",
 		Weight:           5,
-		ShortDescription: "En-tetes HTTP de securite absents",
+		ShortDescription: "En-têtes HTTP de sécurité absents",
 		Help:             "Ajouter Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options et X-Frame-Options.",
 	},
 	"SN-LOW-002": {
@@ -203,7 +203,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "VerboseServiceBanner",
 		Severity:         "low",
 		Weight:           4,
-		ShortDescription: "Numero de version detaille expose dans les en-tetes ou bannieres",
+		ShortDescription: "Numéro de version détaillé expose dans les en-têtes ou bannières",
 		Help:             "Masquer les versions logicielles exactes (ex: server_tokens off, ServerTokens Prod).",
 	},
 	"SN-INFO-001": {
@@ -211,8 +211,8 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "EncryptedServiceInventory",
 		Severity:         "info",
 		Weight:           0,
-		ShortDescription: "Service reseau chiffre actif inventorie",
-		Help:             "Verifier periodiquement la conformite de l'exposition avec la matrice de flux autorisee.",
+		ShortDescription: "Service réseau chiffré actif inventorie",
+		Help:             "Vérifier périodiquement la conformité de l'exposition avec la matrice de flux autorisée.",
 	},
 }
 
@@ -327,12 +327,12 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			ev := fmt.Sprintf("Port TCP/%d (%s) ouvert.", port, svc.Label)
 			if insp != nil && insp.Banner != "" {
 				conf = "high"
-				ev = fmt.Sprintf("Port TCP/%d (%s) ouvert, banniere: %q.", port, svc.Label, insp.Banner)
+				ev = fmt.Sprintf("Port TCP/%d (%s) ouvert, bannière: %q.", port, svc.Label, insp.Banner)
 			}
 			findings = append(findings, buildFinding(
 				"SN-CRIT-001", host, port, svc.Label, conf, ev,
 				"Les protocoles Telnet et r-services transmettent identifiants et sessions en clair.",
-				"Un service interne non standard peut reutiliser ce port si aucune banniere n'a ete confirmee.",
+				"Un service interne non standard peut réutiliser ce port si aucune bannière n'a été confirmée.",
 			))
 		}
 
@@ -343,9 +343,9 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			}
 			findings = append(findings, buildFinding(
 				"SN-CRIT-002", host, port, svc.Label, conf,
-				fmt.Sprintf("Port TCP/%d (%s) ouvert sans couche TLS detectee.", port, svc.Label),
-				"L'exposition directe de Docker (2375), etcd (2379) ou Kubelet RO (10255) permet souvent une compromission de l'hote.",
-				"Peut correspondre a un demon local ecoute uniquement sur 127.0.0.1.",
+				fmt.Sprintf("Port TCP/%d (%s) ouvert sans couche TLS détectée.", port, svc.Label),
+				"L'exposition directe de Docker (2375), etcd (2379) ou Kubelet RO (10255) permet souvent une compromission de l'hôte.",
+				"Peut correspondre a un demon local écoute uniquement sur 127.0.0.1.",
 			))
 		}
 
@@ -356,9 +356,9 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			}
 			findings = append(findings, buildFinding(
 				"SN-HIGH-001", host, port, svc.Label, conf,
-				fmt.Sprintf("Port de donnees TCP/%d (%s) joignable en %.2f ms.", port, svc.Label, obs.LatencyMs),
-				"Les bases de donnees et caches exposes sont sensibles au brute-force et aux acces non authentifies.",
-				"Attendu uniquement depuis un VLAN applicatif autorise ou sur loopback en developpement.",
+				fmt.Sprintf("Port de données TCP/%d (%s) joignable en %.2f ms.", port, svc.Label, obs.LatencyMs),
+				"Les bases de données et caches exposés sont sensibles au brute-force et aux accès non authentifiés.",
+				"Attendu uniquement depuis un VLAN applicatif autorisé ou sur loopback en développement.",
 			))
 		}
 
@@ -366,8 +366,8 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			findings = append(findings, buildFinding(
 				"SN-HIGH-002", host, port, svc.Label, "medium",
 				fmt.Sprintf("Port d'infrastructure TCP/%d (%s) ouvert.", port, svc.Label),
-				"SMB, MSRPC, NFS et rsync facilitent l'enumeration et les mouvements lateraux sur un reseau plat.",
-				"Attendu sur un serveur de fichiers ou controleur de domaine dans un segment cloisonne.",
+				"SMB, MSRPC, NFS et rsync facilitent l'énumération et les mouvements latéraux sur un réseau plat.",
+				"Attendu sur un serveur de fichiers ou contrôleur de domaine dans un segment cloisonné.",
 			))
 		}
 
@@ -379,8 +379,8 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			findings = append(findings, buildFinding(
 				"SN-HIGH-003", host, port, svc.Label, conf,
 				fmt.Sprintf("Port d'administration TCP/%d (%s) ouvert.", port, svc.Label),
-				"Les services RDP, VNC, IPMI et WinRM sont frequemment cibles par brute-force et exploits pre-auth.",
-				"Acceptable lorsque l'acces reseau est restreint par pare-feu aux seuls bastions.",
+				"Les services RDP, VNC, IPMI et WinRM sont fréquemment cibles par brute-force et exploits pre-auth.",
+				"Acceptable lorsque l'accès réseau est restreint par pare-feu aux seuls bastions.",
 			))
 		}
 
@@ -389,7 +389,7 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 				"SN-HIGH-004", host, port, svc.Label, "medium",
 				fmt.Sprintf("Port OT/IoT TCP/%d (%s) ouvert.", port, svc.Label),
 				"De nombreux protocoles industriels et IoT (Modbus, BACnet, MQTT clair) n'integrent pas d'authentification native.",
-				"Un processus applicatif distinct peut ecouter sur ce numero de port.",
+				"Un processus applicatif distinct peut écouter sur ce numéro de port.",
 			))
 		}
 
@@ -401,7 +401,7 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			findings = append(findings, buildFinding(
 				"SN-MED-001", host, port, svc.Label, conf,
 				fmt.Sprintf("Port TCP/%d (%s) ouvert sans TLS implicite.", port, svc.Label),
-				"FTP, POP3, IMAP, LDAP sans TLS implicite ou AJP exposent les sessions a l'interception.",
+				"FTP, POP3, IMAP, LDAP sans TLS implicite ou AJP exposent les sessions à l'interception.",
 				"Certains serveurs exigent STARTTLS avant toute authentification.",
 			))
 		}
@@ -411,8 +411,8 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			if proto == "TLSv1.0" || proto == "TLSv1.1" {
 				findings = append(findings, buildFinding(
 					"SN-HIGH-005", host, port, svc.Label, "high",
-					fmt.Sprintf("Protocole obsolete negocie sur TCP/%d: %s.", port, proto),
-					"TLS 1.0 et TLS 1.1 sont deprecies (RFC 8996) en raison de faiblesses cryptographiques connues.",
+					fmt.Sprintf("Protocole obsolète négocié sur TCP/%d: %s.", port, proto),
+					"TLS 1.0 et TLS 1.1 sont dépréciés (RFC 8996) en raison de faiblesses cryptographiques connues.",
 					"Faible risque de faux positif: version issue directement du handshake TLS.",
 				))
 			}
@@ -422,20 +422,20 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 					findings = append(findings, buildFinding(
 						"SN-CRIT-003", host, port, svc.Label, "high",
 						fmt.Sprintf("Certificat %q expire le %s.", cert.SubjectCN, cert.ValidTo),
-						"Un certificat expire invalide la chaine de confiance cryptographique des clients.",
-						"Verifier la synchronisation NTP de la machine executant l'audit.",
+						"Un certificat expiré invalide la chaîne de confiance cryptographique des clients.",
+						"Vérifier la synchronisation NTP de la machine exécutant l'audit.",
 					))
 				} else if cert.ExpiringSoon {
 					findings = append(findings, buildFinding(
 						"SN-MED-003", host, port, svc.Label, "high",
 						fmt.Sprintf("Certificat %q expire dans %d jour(s) (%s).", cert.SubjectCN, cert.DaysRemaining, cert.ValidTo),
 						"Une expiration proche expose le service a une panne TLS.",
-						"Frequent avec les certificats ACME a courte duree si le renouvellement automatique est actif.",
+						"Frequent avec les certificats ACME à courte durée si le renouvellement automatique est actif.",
 					))
 				}
 
 				if cert.SelfSigned || !insp.TLS.Authorized {
-					reason := "chaine non verifiee"
+					reason := "chaîne non vérifiée"
 					if cert.SelfSigned {
 						reason = "certificat auto-signe"
 					} else if insp.TLS.AuthorizationError != "" {
@@ -443,9 +443,9 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 					}
 					findings = append(findings, buildFinding(
 						"SN-MED-002", host, port, svc.Label, "high",
-						fmt.Sprintf("Validation TLS echouee sur TCP/%d (%s).", port, reason),
-						"Les clients ne peuvent pas verifier l'identite du serveur sans autorite de certification approuvee.",
-						"Attendu lors d'un scan par IP directe sans SNI ou face a une PKI interne non installee sur la sonde.",
+						fmt.Sprintf("Validation TLS échouée sur TCP/%d (%s).", port, reason),
+						"Les clients ne peuvent pas vérifier l'identité du serveur sans autorité de certification approuvée.",
+						"Attendu lors d'un scan par IP directe sans SNI ou face à une PKI interne non installée sur la sonde.",
 					))
 				}
 			}
@@ -460,18 +460,18 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			if h.Scheme == "http" && !redirectsToHTTPS {
 				findings = append(findings, buildFinding(
 					"SN-MED-004", host, port, svc.Label, "high",
-					fmt.Sprintf("HTTP/%d repond %d sans redirection HTTPS.", port, h.StatusCode),
-					"Le trafic HTTP en clair expose les jetons de session et contenus a l'ecoute reseau.",
-					"Acceptable sur 127.0.0.1 ou derriere un reverse proxy assurant la terminaison TLS.",
+					fmt.Sprintf("HTTP/%d répond %d sans redirection HTTPS.", port, h.StatusCode),
+					"Le trafic HTTP en clair expose les jetons de session et contenus à l'écoute réseau.",
+					"Acceptable sur 127.0.0.1 ou derrière un reverse proxy assurant la terminaison TLS.",
 				))
 			}
 
 			if len(h.MissingSecurityHeaders) > 0 && !redirectsToHTTPS {
 				findings = append(findings, buildFinding(
 					"SN-LOW-001", host, port, svc.Label, "high",
-					fmt.Sprintf("En-tetes manquants sur %s/%d: %s.", strings.ToUpper(h.Scheme), port, strings.Join(h.MissingSecurityHeaders, ", ")),
-					"Ces en-tetes limitent les risques de clickjacking, MIME-sniffing et downgrade HTTPS.",
-					"Impact moindre sur une API purement JSON non destinee aux navigateurs.",
+					fmt.Sprintf("En-têtes manquants sur %s/%d: %s.", strings.ToUpper(h.Scheme), port, strings.Join(h.MissingSecurityHeaders, ", ")),
+					"Ces en-têtes limitent les risques de clickjacking, MIME-sniffing et downgrade HTTPS.",
+					"Impact moindre sur une API purement JSON non destinée aux navigateurs.",
 				))
 			}
 
@@ -479,16 +479,16 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 				disclosed := strings.TrimSpace(strings.Join([]string{h.Server, h.PoweredBy}, " "))
 				findings = append(findings, buildFinding(
 					"SN-LOW-002", host, port, svc.Label, "high",
-					fmt.Sprintf("En-tete HTTP detaille sur TCP/%d: %q.", port, disclosed),
-					"La publication des versions exactes facilite le profilage automatise.",
-					"Le masquage d'en-tete est une mesure d'hygiene complementaire aux mises a jour.",
+					fmt.Sprintf("En-tête HTTP détaillé sur TCP/%d: %q.", port, disclosed),
+					"La publication des versions exactes facilite le profilage automatisé.",
+					"Le masquage d'en-tête est une mesure d'hygiène complémentaire aux mises à jour.",
 				))
 			}
 		} else if insp != nil && insp.Banner != "" && svc.ID != "ssh" && bannerVersionRE.MatchString(insp.Banner) {
 			findings = append(findings, buildFinding(
 				"SN-LOW-002", host, port, svc.Label, "medium",
-				fmt.Sprintf("Version detaillee dans la banniere TCP/%d: %q.", port, insp.Banner),
-				"La banniere expose un numero de version precis.",
+				fmt.Sprintf("Version détaillée dans la bannière TCP/%d: %q.", port, insp.Banner),
+				"La bannière expose un numéro de version précis.",
 				"Certains protocoles imposent l'annonce de version lors de la connexion.",
 			))
 		}
@@ -507,8 +507,8 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			}
 			findings = append(findings, buildFinding(
 				"SN-INFO-001", host, port, svc.Label, "high",
-				fmt.Sprintf("Service chiffre actif sur TCP/%d (%s%s).", port, svc.Label, protoNote),
-				"Point d'entree reseau actif utilisant un transport chiffre.",
+				fmt.Sprintf("Service chiffré actif sur TCP/%d (%s%s).", port, svc.Label, protoNote),
+				"Point d'entrée réseau actif utilisant un transport chiffré.",
 				"Observation d'inventaire informative.",
 			))
 		}

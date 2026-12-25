@@ -1,7 +1,7 @@
 Unicode True
 
 !ifndef VERSION
-  !define VERSION "1.2.0"
+  !define VERSION "1.3.0"
 !endif
 !ifndef CLI_BIN
   !define CLI_BIN "..\..\dist\sentinel-net-windows-amd64.exe"
@@ -77,7 +77,7 @@ BroadcastEnv:
   ; Windows Installed Apps registry entry
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "DisplayName" "Sentinel Net"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "Publisher" "Sentinel Net"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "Publisher" "Abiye Enzo"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\SentinelNet" "UninstallString" '"$INSTDIR\uninstall.exe"'

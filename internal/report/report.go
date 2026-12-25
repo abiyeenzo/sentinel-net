@@ -8,6 +8,7 @@ import (
 	"html"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/abiyeenzo/sentinel-net/internal/baseline"
 	"github.com/abiyeenzo/sentinel-net/internal/osint"
@@ -42,10 +43,11 @@ func (p ansiPalette) red(s string) string    { return p.wrap("31", s) }
 func (p ansiPalette) blue(s string) string   { return p.wrap("34", s) }
 
 func padRight(s string, width int) string {
-	if len(s) >= width {
+	n := utf8.RuneCountInString(s)
+	if n >= width {
 		return s
 	}
-	return s + strings.Repeat(" ", width-len(s))
+	return s + strings.Repeat(" ", width-n)
 }
 
 func summarizeObservation(obs scanner.Observation) string {
@@ -132,7 +134,7 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 	}
 
 	b.WriteString("\n")
-	b.WriteString(fmt.Sprintf("%s v%s - Rapport d'audit reseau\n", c.bold("SENTINEL NET"), rep.Tool.Version))
+	b.WriteString(fmt.Sprintf("%s v%s - Rapport d'audit réseau\n", c.bold("SENTINEL NET"), rep.Tool.Version))
 	b.WriteString(c.dim(sep) + "\n")
 	b.WriteString(fmt.Sprintf(
 		"%s %s   %s %d/%d actifs   %s %d (%s, %s, %s)   %s %.2f ms\n",
@@ -218,10 +220,10 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 		}
 	}
 
-	b.WriteString(fmt.Sprintf("\n%s (%d)\n", c.bold("Constats de securite"), len(actionable)))
+	b.WriteString(fmt.Sprintf("\n%s (%d)\n", c.bold("Constats de sécurité"), len(actionable)))
 	b.WriteString(c.dim(sep) + "\n")
 	if len(actionable) == 0 {
-		b.WriteString(fmt.Sprintf("  %s\n", c.green("[OK] Aucun constat critique, eleve, moyen ou faible.")))
+		b.WriteString(fmt.Sprintf("  %s\n", c.green("[OK] Aucun constat critique, élevé, moyen ou faible.")))
 	} else {
 		for _, f := range actionable {
 			tag := fmt.Sprintf("[%s]", strings.ToUpper(f.Severity))
@@ -241,7 +243,7 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 	}
 
 	if len(rep.Vulnerabilities) > 0 {
-		b.WriteString(fmt.Sprintf("\n%s (%d)\n", c.bold("Vulnerabilites CVE et scope affecte"), len(rep.Vulnerabilities)))
+		b.WriteString(fmt.Sprintf("\n%s (%d)\n", c.bold("Vulnérabilités CVE et scope affecté"), len(rep.Vulnerabilities)))
 		b.WriteString(c.dim(sep) + "\n")
 		for _, v := range rep.Vulnerabilities {
 			tag := padRight(fmt.Sprintf("[%s %.1f]", strings.ToUpper(v.Severity), v.CVSS), 15)
@@ -259,7 +261,7 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 			}
 			b.WriteString(fmt.Sprintf("  %s %s sur %s:%d (%s %s) - %s\n",
 				tag, c.bold(v.CVE), c.cyan(v.Host), v.Port, v.Product, v.DetectedVersion, v.Title))
-			b.WriteString(fmt.Sprintf("                  Scope affecte : %s%s\n", v.AffectedScope, fixNote))
+			b.WriteString(fmt.Sprintf("                  Scope affecté : %s%s\n", v.AffectedScope, fixNote))
 			b.WriteString(fmt.Sprintf("                  Lien NVD      : %s\n", v.NVDURL))
 			b.WriteString(fmt.Sprintf("                  Lien CVE.org  : %s\n", v.CVEOrgURL))
 			if v.BackportCaveat != "" {
@@ -278,7 +280,7 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 		b.WriteString(fmt.Sprintf("\n%s\n", c.bold("Comparaison baseline (drift)")))
 		b.WriteString(c.dim(sep) + "\n")
 		if !d.HasDrift {
-			b.WriteString(fmt.Sprintf("  %s\n", c.green("[OK] Aucune derive detectee par rapport a la baseline.")))
+			b.WriteString(fmt.Sprintf("  %s\n", c.green("[OK] Aucune dérive détectée par rapport à la baseline.")))
 		} else {
 			for _, item := range d.NewlyOpened {
 				b.WriteString(fmt.Sprintf("  %s %s:%d/tcp (%s) [avant: %s]\n",
@@ -429,7 +431,7 @@ func FormatSARIF(rep *scanner.Report) (string, error) {
 			RuleID: v.CVE,
 			Level:  lvl,
 			Message: textObj{
-				Text: fmt.Sprintf("%s (%s %s, scope affecte: %s) - %s [%s]",
+				Text: fmt.Sprintf("%s (%s %s, scope affecté: %s) - %s [%s]",
 					v.Title, v.Product, v.DetectedVersion, v.AffectedScope, v.Remediation, v.NVDURL),
 			},
 			Locations: []map[string]any{
@@ -492,13 +494,13 @@ func FormatMarkdown(rep *scanner.Report) string {
 	r := rep.Risk
 	var b strings.Builder
 
-	b.WriteString(fmt.Sprintf("# Rapport d'Audit Reseau - Sentinel Net v%s\n\n", rep.Tool.Version))
-	b.WriteString(fmt.Sprintf("- **Periode :** `%s` -> `%s` (%.2f ms)\n", rep.StartedAt, rep.FinishedAt, s.DurationMs))
+	b.WriteString(fmt.Sprintf("# Rapport d'Audit Réseau - Sentinel Net v%s\n\n", rep.Tool.Version))
+	b.WriteString(fmt.Sprintf("- **Période :** `%s` -> `%s` (%.2f ms)\n", rep.StartedAt, rep.FinishedAt, s.DurationMs))
 	b.WriteString(fmt.Sprintf("- **Posture :** **%s (%d/100)** - risque `%s`\n", r.Grade, r.Score, strings.ToUpper(r.Level)))
-	b.WriteString(fmt.Sprintf("- **Perimetre :** %d hote(s), %d port(s)/hote (%d sondes TCP)\n", s.HostsScanned, s.PortsPerHost, s.TotalProbes))
-	b.WriteString(fmt.Sprintf("- **Resultats :** **%d** ouvert(s), **%d** ferme(s), **%d** inconnu(s)/filtre(s)\n\n", s.OpenPorts, s.ClosedPorts, s.UnknownPorts))
+	b.WriteString(fmt.Sprintf("- **Périmètre :** %d hôte(s), %d port(s)/hôte (%d sondes TCP)\n", s.HostsScanned, s.PortsPerHost, s.TotalProbes))
+	b.WriteString(fmt.Sprintf("- **Résultats :** **%d** ouvert(s), **%d** fermé(s), **%d** inconnu(s)/filtré(s)\n\n", s.OpenPorts, s.ClosedPorts, s.UnknownPorts))
 
-	b.WriteString("## Ports ouverts detectes\n\n")
+	b.WriteString("## Ports ouverts détectés\n\n")
 	var openRows []string
 	for _, h := range rep.Hosts {
 		for _, o := range h.Observations {
@@ -510,16 +512,16 @@ func FormatMarkdown(rep *scanner.Report) string {
 		}
 	}
 	if len(openRows) == 0 {
-		b.WriteString("_Aucun port TCP ouvert detecte._\n\n")
+		b.WriteString("_Aucun port TCP ouvert détecté._\n\n")
 	} else {
-		b.WriteString("| Hote | Port | Service | Latence | Details |\n|---|---|---|---|---|\n")
+		b.WriteString("| Hôte | Port | Service | Latence | Détails |\n|---|---|---|---|---|\n")
 		for _, row := range openRows {
 			b.WriteString(row + "\n")
 		}
 		b.WriteString("\n")
 	}
 
-	b.WriteString("## Constats de securite\n\n")
+	b.WriteString("## Constats de sécurité\n\n")
 	var actionable []risk.Finding
 	for _, f := range r.Findings {
 		if f.Severity != "info" {
@@ -527,9 +529,9 @@ func FormatMarkdown(rep *scanner.Report) string {
 		}
 	}
 	if len(actionable) == 0 {
-		b.WriteString("Aucun constat critique, eleve, moyen ou faible.\n")
+		b.WriteString("Aucun constat critique, élevé, moyen ou faible.\n")
 	} else {
-		b.WriteString("| Severite | Regle | Cible | Constat | Remediation |\n|---|---|---|---|---|\n")
+		b.WriteString("| Sévérité | Règle | Cible | Constat | Remédiation |\n|---|---|---|---|---|\n")
 		for _, f := range actionable {
 			ev := strings.ReplaceAll(f.Evidence, "|", "\\|")
 			rem := strings.ReplaceAll(f.Remediation, "|", "\\|")
@@ -539,8 +541,8 @@ func FormatMarkdown(rep *scanner.Report) string {
 	}
 
 	if len(rep.Vulnerabilities) > 0 {
-		b.WriteString("\n## Vulnerabilites CVE et scope affecte\n\n")
-		b.WriteString("| CVE | CVSS | Cible | Composant | Scope affecte | Correctif | Liens officiels |\n|---|---|---|---|---|---|---|\n")
+		b.WriteString("\n## Vulnérabilités CVE et scope affecté\n\n")
+		b.WriteString("| CVE | CVSS | Cible | Composant | Scope affecté | Correctif | Liens officiels |\n|---|---|---|---|---|---|---|\n")
 		for _, v := range rep.Vulnerabilities {
 			sc := strings.ReplaceAll(v.AffectedScope, "|", "\\|")
 			fix := v.FixedVersion
@@ -562,10 +564,10 @@ func FormatMarkdown(rep *scanner.Report) string {
 	if d := extractDrift(rep); d != nil {
 		b.WriteString("\n## Comparaison Baseline\n\n")
 		if !d.HasDrift {
-			b.WriteString("Aucune derive detectee.\n")
+			b.WriteString("Aucune dérive détectée.\n")
 		} else {
 			b.WriteString(fmt.Sprintf("- Nouveaux ports ouverts : %d\n", d.Counts.NewlyOpened))
-			b.WriteString(fmt.Sprintf("- Ports fermes : %d\n", d.Counts.NewlyClosed))
+			b.WriteString(fmt.Sprintf("- Ports fermés : %d\n", d.Counts.NewlyClosed))
 			b.WriteString(fmt.Sprintf("- Changements de service/certificat : %d\n", d.Counts.ServiceChanges))
 		}
 	}
@@ -712,23 +714,26 @@ func FormatHTML(rep *scanner.Report) string {
 		))
 	}
 	if actionableCount == 0 {
-		findingsHTML.WriteString(`<div class="ok-box">Aucun constat de risque critique, eleve, moyen ou faible sur le perimetre analyse.</div>`)
+		findingsHTML.WriteString(`<div class="ok-box">Aucun constat de risque critique, élevé, moyen ou faible sur le périmètre analyse.</div>`)
 	}
 
 	var vulnsHTML strings.Builder
 	if len(rep.Vulnerabilities) == 0 {
-		vulnsHTML.WriteString(`<div class="ok-box">Aucune vulnerabilite CVE connue correlee sur les versions de services detectees.</div>`)
+		vulnsHTML.WriteString(`<div class="ok-box">Aucune vulnérabilité CVE connue correlee sur les versions de services détectées.</div>`)
 	} else {
 		for _, v := range rep.Vulnerabilities {
 			sevEsc := html.EscapeString(v.Severity)
 			var refLinks strings.Builder
 			for _, ref := range v.References {
+				if !strings.HasPrefix(ref.URL, "https://") && !strings.HasPrefix(ref.URL, "http://") {
+					continue
+				}
 				refLinks.WriteString(fmt.Sprintf(`<a class="cve-link" href="%s" target="_blank" rel="noopener noreferrer">%s</a> `,
 					html.EscapeString(ref.URL), html.EscapeString(ref.Label)))
 			}
 			fixStr := ""
 			if v.FixedVersion != "" {
-				fixStr = fmt.Sprintf(` | <strong>Version corrigee :</strong> <span class="mono">%s</span>`, html.EscapeString(v.FixedVersion))
+				fixStr = fmt.Sprintf(` | <strong>Version corrigée :</strong> <span class="mono">%s</span>`, html.EscapeString(v.FixedVersion))
 			}
 			caveatHTML := ""
 			if v.BackportCaveat != "" {
@@ -742,7 +747,7 @@ func FormatHTML(rep *scanner.Report) string {
 				<span class="mono muted">%s:%d (%s %s)</span>
 				<strong>%s</strong>
 			</div>
-			<p><strong>Scope de vulnerabilite :</strong> <span class="mono">%s</span>%s</p>
+			<p><strong>Scope de vulnérabilité :</strong> <span class="mono">%s</span>%s</p>
 			<p>%s</p>
 			<p><strong>Remediation :</strong> %s</p>
 			<p><strong>Liens CVE :</strong> %s</p>
@@ -824,17 +829,17 @@ func FormatHTML(rep *scanner.Report) string {
   <header>
     <div>
       <div class="title">Sentinel Net v%s</div>
-      <div class="muted">Rapport d'audit reseau defensif | Fin : %s</div>
+      <div class="muted">Rapport d'audit réseau défensif | Fin : %s</div>
     </div>
-    <div class="mono muted">Duree : %.2f ms | Sondes : %d</div>
+    <div class="mono muted">Durée : %.2f ms | Sondes : %d</div>
   </header>
   <section class="grid">
     <div class="card"><div class="card-label">Posture</div><div class="card-val" style="color:%s">%s (%d/100)</div><div class="muted">Risque : %s</div></div>
-    <div class="card"><div class="card-label">Ports ouverts</div><div class="card-val" style="color:#10b981">%d</div><div class="muted">%d/%d hote(s) actifs</div></div>
-    <div class="card"><div class="card-label">Constats</div><div class="card-val">%d</div><div class="muted">Crit: %d | Eleve: %d | Moyen: %d</div></div>
+    <div class="card"><div class="card-label">Ports ouverts</div><div class="card-val" style="color:#10b981">%d</div><div class="muted">%d/%d hôte(s) actifs</div></div>
+    <div class="card"><div class="card-label">Constats</div><div class="card-val">%d</div><div class="muted">Crit: %d | Élevé: %d | Moyen: %d</div></div>
     <div class="card"><div class="card-label">Latence RTT moy</div><div class="card-val">%s</div><div class="muted">P95 : %s</div></div>
   </section>
-  <h2>Vulnerabilites CVE et scope affecte (%d)</h2>
+  <h2>Vulnérabilités CVE et scope affecté (%d)</h2>
   <section>%s</section>
   <h2>Constats et remediations</h2>
   <section>%s</section>
@@ -842,17 +847,17 @@ func FormatHTML(rep *scanner.Report) string {
   <div class="toolbar">
     <input type="search" id="q" placeholder="Filtrer IP, port, service..." />
     <select id="st">
-      <option value="all">Tous les etats (%d)</option>
+      <option value="all">Tous les états (%d)</option>
       <option value="open">Ouverts (%d)</option>
-      <option value="closed">Fermes RST (%d)</option>
+      <option value="closed">Fermés RST (%d)</option>
       <option value="unknown">Inconnus / filtres (%d)</option>
     </select>
   </div>
   <table>
-    <thead><tr><th>Hote</th><th>Port</th><th>Etat</th><th>Latence</th><th>Service</th><th>Details</th></tr></thead>
+    <thead><tr><th>Hôte</th><th>Port</th><th>État</th><th>Latence</th><th>Service</th><th>Détails</th></tr></thead>
     <tbody id="rows">%s</tbody>
   </table>
-  <footer>Sentinel Net - Audit defensif soumis a autorisation explicite.</footer>
+  <footer>Sentinel Net - Audit défensif soumis à autorisation explicite.</footer>
 </div>
 <script>
   const q = document.getElementById('q');
@@ -1103,7 +1108,7 @@ func FormatOSINTTable(rep *osint.Report, color bool) string {
 			b.WriteString(fmt.Sprintf("  RDAP Domaine  : registrar=%q | DNSSEC=%v\n", rep.RDAP.Registrar, rep.RDAP.DNSSECSigned))
 		}
 		if rep.RDAP.NetworkName != "" || rep.RDAP.IPRange != "" {
-			b.WriteString(fmt.Sprintf("  RDAP Reseau   : %s (%s) | Plage: %s | Abuse: %s\n",
+			b.WriteString(fmt.Sprintf("  RDAP Réseau   : %s (%s) | Plage: %s | Abuse: %s\n",
 				rep.RDAP.NetworkName, rep.RDAP.NetworkHandle, rep.RDAP.IPRange, rep.RDAP.AbuseContact))
 		}
 	}
@@ -1137,7 +1142,7 @@ func FormatOSINTTable(rep *osint.Report, color bool) string {
 		b.WriteString(fmt.Sprintf("  Journaux CT   : %d certificat(s), %d sous-domaine(s) unique(s)\n",
 			rep.CTLogs.CertificatesCount, len(rep.CTLogs.Subdomains)))
 		if len(rep.CTLogs.Issuers) > 0 {
-			b.WriteString(fmt.Sprintf("  Autorites CA  : %s\n", strings.Join(rep.CTLogs.Issuers, ", ")))
+			b.WriteString(fmt.Sprintf("  Autorités CA  : %s\n", strings.Join(rep.CTLogs.Issuers, ", ")))
 		}
 		if len(rep.CTLogs.Subdomains) > 0 {
 			maxShow := len(rep.CTLogs.Subdomains)
@@ -1161,7 +1166,7 @@ func FormatOSINTTable(rep *osint.Report, color bool) string {
 		}
 	}
 	if len(rep.Observations) > 0 {
-		b.WriteString(fmt.Sprintf("\n  %s (%d)\n", c.bold("Observations d'hygiene OSINT"), len(rep.Observations)))
+		b.WriteString(fmt.Sprintf("\n  %s (%d)\n", c.bold("Observations d'hygiène OSINT"), len(rep.Observations)))
 		for _, obs := range rep.Observations {
 			b.WriteString(fmt.Sprintf("    [%s] %s (%s)\n", strings.ToUpper(obs.Severity), obs.Title, obs.Evidence))
 			b.WriteString(fmt.Sprintf("           -> %s\n", obs.Recommendation))
@@ -1187,7 +1192,7 @@ func FormatOSINTMarkdown(rep *osint.Report) string {
 		b.WriteString(fmt.Sprintf("- **IP :** `%s` (`%s`)\n", strings.Join(rep.IPs, "`, `"), rep.Scope))
 	}
 	if rep.GeoASN != nil && rep.GeoASN.ASN != "" {
-		b.WriteString(fmt.Sprintf("- **ASN / Operateur :** `%s` - %s (%s, %s)\n",
+		b.WriteString(fmt.Sprintf("- **ASN / Opérateur :** `%s` - %s (%s, %s)\n",
 			rep.GeoASN.ASN, rep.GeoASN.Org, rep.GeoASN.City, rep.GeoASN.Country))
 	}
 	if rep.RDAP != nil && rep.RDAP.Registrar != "" {

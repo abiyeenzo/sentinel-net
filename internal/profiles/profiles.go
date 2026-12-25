@@ -32,7 +32,7 @@ var catalog = map[string]Profile{
 	"quick": {
 		ID:          "quick",
 		Name:        "Audit rapide",
-		Description: "22 ports courants d'administration, web, fichiers et bases de donnees.",
+		Description: "22 ports courants d'administration, web, fichiers et bases de données.",
 		Ports:       []int{21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 443, 445, 1433, 3306, 3389, 5432, 5900, 5985, 6379, 8080, 8443, 27017},
 	},
 	"web": {
@@ -44,13 +44,13 @@ var catalog = map[string]Profile{
 	"infra": {
 		ID:          "infra",
 		Name:        "Infrastructure et Active Directory",
-		Description: "Annuaires, partage SMB/NFS, RPC, gestion hors-bande IPMI, hyperviseurs et administration.",
+		Description: "Annuaires, partagé SMB/NFS, RPC, gestion hors-bande IPMI, hyperviseurs et administration.",
 		Ports:       []int{21, 22, 23, 25, 53, 88, 111, 135, 139, 161, 389, 445, 464, 514, 623, 636, 873, 902, 2049, 3260, 3268, 3269, 3389, 5900, 5985, 5986, 8006},
 	},
 	"database": {
 		ID:          "database",
-		Name:        "Bases de donnees et caches",
-		Description: "Moteurs SQL, NoSQL, caches en memoire et moteurs d'indexation.",
+		Name:        "Bases de données et caches",
+		Description: "Moteurs SQL, NoSQL, caches en mémoire et moteurs d'indexation.",
 		Ports:       []int{1433, 1434, 1521, 3306, 33060, 5432, 5601, 5984, 6379, 6380, 7000, 7474, 8086, 8123, 9042, 9200, 9300, 11211, 27017, 28017},
 	},
 	"containers": {
@@ -68,7 +68,7 @@ var catalog = map[string]Profile{
 	"top100": {
 		ID:          "top100",
 		Name:        "Top 100 entreprise",
-		Description: "Selection des 100 ports TCP les plus exposes en environnement serveur et cloud.",
+		Description: "Sélection des 100 ports TCP les plus exposés en environnement serveur et cloud.",
 		Ports:       top100Ports,
 	},
 }

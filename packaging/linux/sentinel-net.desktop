@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Sentinel Net
-GenericName=Scanner d'audit reseau defensif
+GenericName=Scanner d'audit réseau défensif
 Comment=Interface graphique et audit d'exposition TCP, TLS et HTTP
 Exec=sentinel-net gui
 TryExec=sentinel-net

@@ -121,6 +121,9 @@
     font-size: 0.84rem;
     outline: none;
   }
+  .deck input, .field-grp input, .field-grp select { height: 28px; }
+  :focus-visible { outline: 2px solid var(--accent, #22d3ee); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   input:focus, select:focus {
     border-color: var(--accent);
   }
@@ -277,6 +280,7 @@
     margin-bottom: 0.25rem;
     gap: 0.4rem;
   }
+  .side-item > span:not(.grade-mini) { font-size: 0.8rem; }
   .side-item:hover {
     background: var(--bg-panel);
     border-color: var(--border);
@@ -650,7 +654,7 @@
     <div class="brand-row">
       <img src="/logo.svg" alt="Sentinel Net" />
       <div class="brand-title">SENTINEL <span>NET</span></div>
-      <span class="ver-badge mono" id="verTag">v1.0.0</span>
+      <span class="ver-badge mono" id="verTag"></span>
     </div>
     <div class="toolbar-right">
       <input type="file" id="baselineFile" accept=".json" style="display:none" />
@@ -675,17 +679,17 @@
         <select id="presetSelect">
           <option value="fast">Scan rapide (-F)</option>
           <option value="intense" selected>Audit complet + CVE (-A --vuln)</option>
-          <option value="vuln_audit">Correlation CVE &amp; Scope (-sV --vuln -T4)</option>
+          <option value="vuln_audit">Corrélation CVE &amp; Scope (-sV --vuln -T4)</option>
           <option value="full_osint">Audit Complet + OSINT (-A --osint -R)</option>
           <option value="standard">Scan standard (Top 100 ports)</option>
           <option value="version">Detection de services (-sV)</option>
           <option value="web">Audit Serveurs Web &amp; TLS (-P web -sC --vuln)</option>
-          <option value="database">Audit Bases de donnees (-P database -sV --vuln)</option>
+          <option value="database">Audit Bases de données (-P database -sV --vuln)</option>
           <option value="infra">Audit Infrastructure &amp; Admin (-P infra -A)</option>
           <option value="containers">Audit Conteneurs &amp; K8s (-P containers -A)</option>
           <option value="iot">Audit IoT prudent (-P iot -T2 -sV)</option>
-          <option value="full1024">Ports systeme 1-1024 (-p 1-1024)</option>
-          <option value="custom">Ports personnalises (-p ...)</option>
+          <option value="full1024">Ports système 1-1024 (-p 1-1024)</option>
+          <option value="custom">Ports personnalisés (-p ...)</option>
         </select>
       </div>
       <div class="field-grp">
@@ -700,7 +704,7 @@
       </div>
       <div style="display:flex;gap:0.4rem;">
         <button class="btn btn-primary" id="btnScan">Scanner</button>
-        <button class="btn btn-danger" id="btnStop" disabled>Arreter</button>
+        <button class="btn btn-danger" id="btnStop" disabled>Arrêter</button>
       </div>
     </div>
 
@@ -712,11 +716,11 @@
 
     <div class="opts-strip">
       <div class="opts-checks">
-        <label class="chk-inline"><input type="checkbox" id="chkBanner" checked /> Banniere (-sV)</label>
+        <label class="chk-inline"><input type="checkbox" id="chkBanner" checked /> Bannière (-sV)</label>
         <label class="chk-inline"><input type="checkbox" id="chkTLS" checked /> TLS</label>
         <label class="chk-inline"><input type="checkbox" id="chkHTTP" checked /> HTTP</label>
-        <label class="chk-inline" title="Correlation passive des versions avec scope affecte et liens CVE officiels"><input type="checkbox" id="chkVuln" checked /> CVE &amp; Scope (--vuln)</label>
-        <label class="chk-inline" title="Interroger en direct l API officielle NIST NVD v2.0 par CPE"><input type="checkbox" id="chkCVEOnline" /> NVD Live (--cve-online)</label>
+        <label class="chk-inline" title="Corrélation passive des versions avec scope affecté et liens CVE officiels"><input type="checkbox" id="chkVuln" checked /> CVE &amp; Scope (--vuln)</label>
+        <label class="chk-inline" title="Interroger en direct l'API officielle NIST NVD v2.0 par CPE"><input type="checkbox" id="chkCVEOnline" /> NVD Live (--cve-online)</label>
         <label class="chk-inline" title="Enrichir avec DNS, SPF/DMARC, Transparence Certificats crt.sh, RDAP et ASN"><input type="checkbox" id="chkOSINT" /> OSINT (--osint)</label>
         <label class="chk-inline"><input type="checkbox" id="chkDNS" /> DNS (-R)</label>
         <span style="display:inline-flex;align-items:center;gap:0.35rem;">
@@ -734,24 +738,24 @@
   <div class="workspace">
     <aside class="sidebar">
       <div class="side-tabs">
-        <button class="side-tab active" data-stab="hosts">Hotes</button>
+        <button class="side-tab active" data-stab="hosts">Hôtes</button>
         <button class="side-tab" data-stab="services">Services</button>
         <button class="side-tab" data-stab="nics">Interfaces</button>
       </div>
       <div class="side-list" id="sideContent">
-        <div class="empty-hint" style="padding:1.5rem 0.5rem;font-size:0.78rem;">Aucun scan execute.<br/>Selectionnez une interface locale ou lancez un scan.</div>
+        <div class="empty-hint" style="padding:1.5rem 0.5rem;font-size:0.78rem;">Aucun scan exécuté.<br/>Sélectionnez une interface locale ou lancez un scan.</div>
       </div>
       <div class="side-history">
         <div class="side-sec-title">Historique de la session</div>
-        <div id="historyList" style="font-size:0.75rem;color:var(--muted);">Aucun scan enregistre.</div>
+        <div id="historyList" style="font-size:0.75rem;color:var(--muted);">Aucun scan enregistré.</div>
       </div>
     </aside>
 
     <main class="main-pane">
       <div class="view-tabs">
         <button class="vtab active" data-vtab="nmap">Sortie Nmap</button>
-        <button class="vtab" data-vtab="ports">Ports / Hotes</button>
-        <button class="vtab" data-vtab="vulns">Vulnerabilites &amp; CVE <span class="tab-badge mono" id="badgeVulns">0</span></button>
+        <button class="vtab" data-vtab="ports">Ports / Hôtes</button>
+        <button class="vtab" data-vtab="vulns">Vulnérabilités &amp; CVE <span class="tab-badge mono" id="badgeVulns">0</span></button>
         <button class="vtab" data-vtab="osint">OSINT &amp; Recon <span class="tab-badge mono" id="badgeOsint">0</span></button>
         <button class="vtab" data-vtab="topology">Topologie</button>
         <button class="vtab" data-vtab="risks">Risques &amp; Drift</button>
@@ -761,21 +765,21 @@
       <div id="errBanner" class="alert-banner"></div>
 
       <div id="tab-nmap" class="tab-body active">
-        <div id="nmapConsole" class="console-box mono"># Pret. Cochez l'autorisation (-y) puis cliquez sur Scanner ou appuyez sur Entree.
-# Exemple equivalent en terminal :
+        <div id="nmapConsole" class="console-box mono"># Prêt. Cochez l'autorisation (-y) puis cliquez sur Scanner ou appuyez sur Entrée.
+# Exemple équivalent en terminal :
 #   sentinel-net -A 127.0.0.1 -y</div>
       </div>
 
       <div id="tab-ports" class="tab-body">
         <div class="filter-bar">
-          <input type="search" id="portSearch" placeholder="Filtrer par IP, port, service, banniere..." style="max-width:280px;" />
+          <input type="search" id="portSearch" placeholder="Filtrer par IP, port, service, bannière..." style="max-width:280px;" />
           <select id="stateFilter" style="max-width:190px;">
-            <option value="all">Tous les etats</option>
+            <option value="all">Tous les états</option>
             <option value="open">Ouverts uniquement (open)</option>
-            <option value="closed">Fermes (closed)</option>
+            <option value="closed">Fermés (closed)</option>
             <option value="unknown">Filtres / Inconnus (unknown)</option>
           </select>
-          <button class="btn btn-xs" id="btnResetHostFilter" style="display:none;">Afficher tous les hotes</button>
+          <button class="btn btn-xs" id="btnResetHostFilter" style="display:none;">Afficher tous les hôtes</button>
         </div>
         <div id="portsContainer">
           <div class="empty-hint">Lancez un scan pour inspecter la table des ports et services.</div>
@@ -785,22 +789,22 @@
       <div id="tab-vulns" class="tab-body">
         <div class="kpi-row">
           <div class="kpi-card">
-            <div class="kpi-lbl">CVE identifiees</div>
+            <div class="kpi-lbl">CVE identifiées</div>
             <div class="kpi-val mono" id="kpiVulnTotal">0</div>
             <div class="kpi-sub" id="kpiVulnMode">Catalogue hors-ligne + TLS</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-lbl">Critiques / Elevees</div>
+            <div class="kpi-lbl">Critiques / Élevées</div>
             <div class="kpi-val mono" id="kpiVulnHigh">0</div>
             <div class="kpi-sub" id="kpiVulnMedLow">0 moyennes | 0 faibles</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-lbl">Score CVSS Maximal</div>
             <div class="kpi-val mono" id="kpiVulnCvss">0.0</div>
-            <div class="kpi-sub">Echelle CVSS v3.1 (0-10)</div>
+            <div class="kpi-sub">Échelle CVSS v3.1 (0-10)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-lbl">Composants identifies</div>
+            <div class="kpi-lbl">Composants identifiés</div>
             <div class="kpi-val mono" id="kpiCompCount">0</div>
             <div class="kpi-sub">Empreintes CPE 2.3 passives</div>
           </div>
@@ -809,15 +813,15 @@
         <div class="filter-bar">
           <input type="search" id="vulnSearch" placeholder="Filtrer par identifiant CVE, produit, version, port..." style="max-width:320px;" />
           <select id="vulnSevFilter" style="max-width:190px;">
-            <option value="all">Toutes les severites</option>
+            <option value="all">Toutes les sévérités</option>
             <option value="critical">Critiques (CVSS >= 9.0)</option>
-            <option value="high">Elevees (CVSS >= 7.0)</option>
+            <option value="high">Élevées (CVSS >= 7.0)</option>
             <option value="medium">Moyennes</option>
             <option value="low">Faibles</option>
           </select>
         </div>
         <div id="vulnsContainer">
-          <div class="empty-hint">Lancez un scan avec <strong>CVE &amp; Scope (--vuln)</strong> ou <strong>-A</strong> pour correler les versions detectees, afficher le scope exact de vulnerabilite et obtenir les liens directs vers NVD et CVE.org.</div>
+          <div class="empty-hint">Lancez un scan avec <strong>CVE &amp; Scope (--vuln)</strong> ou <strong>-A</strong> pour corréler les versions détectées, afficher le scope exact de vulnérabilité et obtenir les liens directs vers NVD et CVE.org.</div>
         </div>
       </div>
 
@@ -837,17 +841,17 @@
             </div>
           </div>
           <div style="font-size:0.75rem;color:var(--muted);margin-top:0.4rem;">
-            Collecte passive multi-sources : enregistrements DNS (A, AAAA, MX, NS, TXT, PTR), posture anti-spoofing SPF/DMARC, ecosysteme SaaS/Cloud, transparence des certificats (crt.sh), attribution RDAP/WHOIS et ASN BGP.
+            Collecte passive multi-sources : enregistrements DNS (A, AAAA, MX, NS, TXT, PTR), posture anti-spoofing SPF/DMARC, écosystème SaaS/Cloud, transparence des certificats (crt.sh), attribution RDAP/WHOIS et ASN BGP.
           </div>
         </div>
         <div id="osintContainer">
-          <div class="empty-hint">Saisissez un domaine ou une IP ci-dessus et cliquez sur <strong>Lancer OSINT</strong> (ou cochez <strong>OSINT (--osint)</strong> lors d'un scan reseau).</div>
+          <div class="empty-hint">Saisissez un domaine ou une IP ci-dessus et cliquez sur <strong>Lancer OSINT</strong> (ou cochez <strong>OSINT (--osint)</strong> lors d'un scan réseau).</div>
         </div>
       </div>
 
       <div id="tab-topology" class="tab-body">
         <div class="topo-wrap" id="topoCanvas">
-          <div class="empty-hint">La carte radiale des hotes et ports ouverts s'affichera ici apres un scan.</div>
+          <div class="empty-hint">La carte radiale des hôtes et ports ouverts s'affichera ici après un scan.</div>
         </div>
       </div>
 
@@ -864,7 +868,7 @@
             <div class="kpi-sub" id="kpiHosts">--</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-lbl">Constats de securite</div>
+            <div class="kpi-lbl">Constats de sécurité</div>
             <div class="kpi-val mono" id="kpiFindings">--</div>
             <div class="kpi-sub" id="kpiSev">--</div>
           </div>
@@ -876,20 +880,20 @@
         </div>
         <div id="driftBox"></div>
         <div id="findingsContainer">
-          <div class="empty-hint">Les constats de securite, certificats TLS et recommandations apparaitront ici.</div>
+          <div class="empty-hint">Les constats de sécurité, certificats TLS et recommandations apparaîtront ici.</div>
         </div>
       </div>
 
       <div id="tab-help" class="tab-body">
-        <h3 style="margin:0 0 0.65rem;font-size:0.95rem;color:var(--accent);">Aide-memoire CLI style Nmap</h3>
-        <p style="margin:0 0 0.9rem;color:var(--muted);">Cliquez sur <strong>Charger</strong> pour appliquer directement un modele dans la barre de commande ci-dessus.</p>
+        <h3 style="margin:0 0 0.65rem;font-size:0.95rem;color:var(--accent);">Aide-mémoire CLI style Nmap</h3>
+        <p style="margin:0 0 0.9rem;color:var(--muted);">Cliquez sur <strong>Charger</strong> pour appliquer directement un modèle dans la barre de commande ci-dessus.</p>
         <div id="cliExamplesList"></div>
       </div>
     </main>
   </div>
 
   <footer class="statusbar">
-    <div id="statusText" class="mono">Pret</div>
+    <div id="statusText" class="mono">Prêt</div>
     <div style="display:flex;align-items:center;gap:0.75rem;">
       <div class="prog-track"><div class="prog-bar-fill" id="progFill"></div></div>
       <span id="progPct" class="mono">0%</span>
@@ -924,13 +928,13 @@
   };
 
   const CLI_RECIPES = [
-    { title: 'Audit CVE avec scope de versions affectees et liens NVD/CVE.org (--vuln)', cmd: 'sentinel-net -sV --vuln 127.0.0.1 -y', target: '127.0.0.1', preset: 'vuln_audit' },
-    { title: 'Reconnaissance OSINT passive complete (DNS, SPF/DMARC, crt.sh, RDAP, ASN)', cmd: 'sentinel-net osint exemple.com', osintTarget: 'exemple.com' },
-    { title: 'Audit complet reseau + CVE + enrichissement OSINT (-A --osint -R)', cmd: 'sentinel-net -A --osint -R 127.0.0.1 -y', target: '127.0.0.1', preset: 'full_osint' },
-    { title: 'Scan rapide des 18 ports critiques (equivalent nmap -F)', cmd: 'sentinel-net -F 127.0.0.1 -y', target: '127.0.0.1', preset: 'fast' },
-    { title: 'Decouverte rapide d un sous-reseau local /24 en cadence -T4', cmd: 'sentinel-net -F -T4 192.168.1.0/24 -y', target: '192.168.1.0/24', preset: 'fast' },
-    { title: 'Correlation CVE temps reel via API officielle NIST NVD v2.0 (--cve-online)', cmd: 'sentinel-net -A --cve-online 127.0.0.1 -y', target: '127.0.0.1', preset: 'vuln_audit', cveOnline: true },
-    { title: 'Export simultane tous formats : .txt, .json, .html, .sarif (-oA)', cmd: 'sentinel-net -A --vuln 127.0.0.1 -oA rapport-audit -y', target: '127.0.0.1', preset: 'intense' },
+    { title: 'Audit CVE avec scope de versions affectées et liens NVD/CVE.org (--vuln)', cmd: 'sentinel-net -sV --vuln 127.0.0.1 -y', target: '127.0.0.1', preset: 'vuln_audit' },
+    { title: 'Reconnaissance OSINT passive complète (DNS, SPF/DMARC, crt.sh, RDAP, ASN)', cmd: 'sentinel-net osint exemple.com', osintTarget: 'exemple.com' },
+    { title: 'Audit complet réseau + CVE + enrichissement OSINT (-A --osint -R)', cmd: 'sentinel-net -A --osint -R 127.0.0.1 -y', target: '127.0.0.1', preset: 'full_osint' },
+    { title: 'Scan rapide des 18 ports critiques (équivalent nmap -F)', cmd: 'sentinel-net -F 127.0.0.1 -y', target: '127.0.0.1', preset: 'fast' },
+    { title: 'Découverte rapide d\'un sous-réseau local /24 en cadence -T4', cmd: 'sentinel-net -F -T4 192.168.1.0/24 -y', target: '192.168.1.0/24', preset: 'fast' },
+    { title: 'Corrélation CVE temps réel via API officielle NIST NVD v2.0 (--cve-online)', cmd: 'sentinel-net -A --cve-online 127.0.0.1 -y', target: '127.0.0.1', preset: 'vuln_audit', cveOnline: true },
+    { title: 'Export simultané tous formats : .txt, .json, .html, .sarif (-oA)', cmd: 'sentinel-net -A --vuln 127.0.0.1 -oA rapport-audit -y', target: '127.0.0.1', preset: 'intense' },
   ];
 
   const state = {
@@ -961,6 +965,8 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? esc(u) : '#');
 
   function showErr(msg) {
     const b = $('errBanner');
@@ -1157,7 +1163,7 @@
     const box = $('sideContent');
     if (state.sideTab === 'nics') {
       if (!state.interfaces.length) {
-        box.innerHTML = '<div class="empty-hint" style="padding:1rem;">Aucune interface detectee.</div>';
+        box.innerHTML = '<div class="empty-hint" style="padding:1rem;">Aucune interface détectée.</div>';
         return;
       }
       box.innerHTML = state.interfaces.map((nic) => {
@@ -1170,7 +1176,7 @@
           <div class="mono" style="font-size:0.75rem;color:var(--muted);margin:0.2rem 0 0.35rem;">${esc(nic.address)}</div>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
             <button class="btn btn-xs" data-fill-target="${esc(nic.address)}">Cibler IP</button>
-            ${sub24 ? `<button class="btn btn-xs" data-fill-target="${esc(sub24)}">Sous-reseau /24</button>` : ''}
+            ${sub24 ? `<button class="btn btn-xs" data-fill-target="${esc(sub24)}">Sous-réseau /24</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -1184,14 +1190,14 @@
     }
 
     if (!state.report) {
-      box.innerHTML = '<div class="empty-hint" style="padding:1.4rem 0.4rem;font-size:0.78rem;">Aucun resultat pour le moment.<br/>Cliquez sur l onglet <strong>Interfaces</strong> pour choisir une cible locale.</div>';
+      box.innerHTML = '<div class="empty-hint" style="padding:1.4rem 0.4rem;font-size:0.78rem;">Aucun résultat pour le moment.<br/>Cliquez sur l\'onglet <strong>Interfaces</strong> pour choisir une cible locale.</div>';
       return;
     }
 
     if (state.sideTab === 'hosts') {
       const allActive = !state.selectedHost && !state.selectedPort ? 'active' : '';
       let html = `<div class="side-item ${allActive}" data-host="">
-        <span style="font-weight:600;">Tous les hotes (${state.report.hosts.length})</span>
+        <span style="font-weight:600;">Tous les hôtes (${state.report.hosts.length})</span>
         <span class="grade-mini mono">${state.report.summary.openPorts} open</span>
       </div>`;
       html += state.report.hosts.map((h) => {
@@ -1227,7 +1233,7 @@
       svcMap.set(key, (svcMap.get(key) || 0) + 1);
     });
     if (!svcMap.size) {
-      box.innerHTML = '<div class="empty-hint" style="padding:1.2rem;">Aucun service ouvert detecte.</div>';
+      box.innerHTML = '<div class="empty-hint" style="padding:1.2rem;">Aucun service ouvert détecté.</div>';
       return;
     }
     box.innerHTML = Array.from(svcMap.entries()).map(([k, count]) => {
@@ -1236,7 +1242,7 @@
       const isSel = state.selectedPort === pNum ? 'active' : '';
       return `<div class="side-item ${isSel}" data-port="${pNum}">
         <span class="mono"><strong>${esc(name)}</strong> (${pNum}/tcp)</span>
-        <span class="grade-mini mono">${count} hote(s)</span>
+        <span class="grade-mini mono">${count} hôte(s)</span>
       </div>`;
     }).join('');
     box.querySelectorAll('[data-port]').forEach((el) => {
@@ -1348,12 +1354,12 @@
     box.innerHTML = `<table class="grid-tbl">
       <thead>
         <tr>
-          <th>Hote</th>
+          <th>Hôte</th>
           <th>Port</th>
-          <th>Etat</th>
+          <th>État</th>
           <th>Latence</th>
           <th>Service</th>
-          <th>Inspection (Banniere / TLS / HTTP)</th>
+          <th>Inspection (Bannière / TLS / HTTP)</th>
         </tr>
       </thead>
       <tbody>
@@ -1366,7 +1372,7 @@
           }
           if (o.inspection?.http?.statusCode) {
             const miss = (o.inspection.http.missingSecurityHeaders || []).length;
-            det.push(`HTTP ${o.inspection.http.statusCode}${miss ? ` (-${miss} en-tetes)` : ' (OK)'}`);
+            det.push(`HTTP ${o.inspection.http.statusCode}${miss ? ` (-${miss} en-têtes)` : ' (OK)'}`);
           }
           if (o.inspection?.banner) det.push(`<code class="mono" style="color:#93c5fd;">${esc(o.inspection.banner.slice(0, 75))}</code>`);
           if (Array.isArray(o.vulnerabilities) && o.vulnerabilities.length) {
@@ -1453,20 +1459,20 @@
     $('kpiScore').style.color = gradeStroke(r.score);
     $('kpiGrade').textContent = `Note ${r.grade} (${r.level})`;
     $('kpiOpen').textContent = String(s.openPorts);
-    $('kpiHosts').textContent = `${s.hostsWithOpenPorts}/${s.hostsScanned} hote(s) actifs`;
+    $('kpiHosts').textContent = `${s.hostsWithOpenPorts}/${s.hostsScanned} hôte(s) actifs`;
     $('kpiFindings').textContent = String(r.actionableFindings);
     $('kpiSev').textContent = `${r.counts.critical} crit | ${r.counts.high} high | ${r.counts.medium} med`;
     $('kpiRtt').textContent = s.latency.avgMs != null ? `${s.latency.avgMs} ms` : 'n/a';
-    $('kpiDur').textContent = `Duree totale : ${(s.durationMs / 1000).toFixed(2)} s`;
+    $('kpiDur').textContent = `Durée totale : ${(s.durationMs / 1000).toFixed(2)} s`;
 
     const dBox = $('driftBox');
     if (state.report.drift) {
       const d = state.report.drift;
       const deltaNum = d.scoreDelta?.delta ?? 0;
       dBox.innerHTML = `<div class="finding-card" style="border-left-color:${d.hasDrift ? 'var(--red)' : 'var(--green)'};margin-bottom:0.85rem;">
-        <strong>Comparaison Baseline :</strong> ${d.hasDrift ? 'Derive detectee' : 'Aucune derive d exposition'}
+        <strong>Comparaison Baseline :</strong> ${d.hasDrift ? 'Dérive détectée' : 'Aucune dérive d\'exposition'}
         <div class="mono" style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem;">
-          Nouveaux ports ouverts: ${d.counts?.newlyOpened ?? 0} | Ports fermes: ${d.counts?.newlyClosed ?? 0} | Delta score: ${deltaNum >= 0 ? '+' : ''}${deltaNum}
+          Nouveaux ports ouverts: ${d.counts?.newlyOpened ?? 0} | Ports fermés: ${d.counts?.newlyClosed ?? 0} | Delta score: ${deltaNum >= 0 ? '+' : ''}${deltaNum}
         </div>
       </div>`;
     } else {
@@ -1476,7 +1482,7 @@
     const actionable = r.findings.filter((f) => f.severity !== 'info' && (!state.selectedHost || f.host === state.selectedHost));
     const fBox = $('findingsContainer');
     if (!actionable.length) {
-      fBox.innerHTML = '<div class="empty-hint">Aucun constat de risque critique, eleve ou modere sur la selection courante.</div>';
+      fBox.innerHTML = '<div class="empty-hint">Aucun constat de risque critique, élevé ou modéré sur la sélection courante.</div>';
       return;
     }
     fBox.innerHTML = actionable.map((f) => `
@@ -1547,8 +1553,8 @@
 
     if (!filtered.length) {
       vBox.innerHTML = vulnsAll.length === 0
-        ? '<div class="finding-card" style="border-left-color:var(--green);"><strong>Aucune vulnerabilite CVE connue detectee</strong> sur les versions annoncees par les services ouverts.</div>'
-        : '<div class="empty-hint">Aucune CVE ne correspond aux filtres selectionnes.</div>';
+        ? '<div class="finding-card" style="border-left-color:var(--green);"><strong>Aucune vulnérabilité CVE connue détectée</strong> sur les versions annoncées par les services ouverts.</div>'
+        : '<div class="empty-hint">Aucune CVE ne correspond aux filtres sélectionnés.</div>';
       return;
     }
 
@@ -1563,7 +1569,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
             <span class="sev-pill sp-${esc(v.severity)}">${esc(v.severity)} &middot; CVSS ${Number(v.cvss || 0).toFixed(1)}</span>
-            <a href="${esc(v.nvdUrl)}" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--accent);font-weight:700;text-decoration:none;font-size:0.88rem;">${esc(v.cve)}</a>
+            <a href="${safeUrl(v.nvdUrl)}" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--accent);font-weight:700;text-decoration:none;font-size:0.88rem;">${esc(v.cve)}</a>
             ${v.cwe ? `<span class="grade-mini mono">${esc(v.cwe)}</span>` : ''}
             <strong>${esc(v.title)}</strong>
           </div>
@@ -1571,18 +1577,18 @@
         </div>
 
         <div class="scope-strip mono">
-          <span><strong style="color:var(--muted);">Composant detecte :</strong> <span style="color:#93c5fd;">${esc(v.product)} ${esc(v.detectedVersion)}</span></span>
+          <span><strong style="color:var(--muted);">Composant détecté :</strong> <span style="color:#93c5fd;">${esc(v.product)} ${esc(v.detectedVersion)}</span></span>
           <span style="color:var(--border-hi);">|</span>
-          <span><strong style="color:var(--amber);">Scope de vulnerabilite :</strong> <span style="color:#fde68a;">${esc(v.affectedScope)}</span></span>
-          ${v.fixedVersion ? `<span style="color:var(--border-hi);">|</span><span><strong style="color:var(--green);">Version corrigee :</strong> <span style="color:#6ee7b7;">${esc(v.fixedVersion)}</span></span>` : ''}
+          <span><strong style="color:var(--amber);">Scope de vulnérabilité :</strong> <span style="color:#fde68a;">${esc(v.affectedScope)}</span></span>
+          ${v.fixedVersion ? `<span style="color:var(--border-hi);">|</span><span><strong style="color:var(--green);">Version corrigée :</strong> <span style="color:#6ee7b7;">${esc(v.fixedVersion)}</span></span>` : ''}
         </div>
 
         <div style="font-size:0.81rem;margin:0.35rem 0;">${esc(v.summary)}</div>
         <div style="font-size:0.79rem;color:#cbd5e1;"><strong>Remediation :</strong> ${esc(v.remediation)}</div>
-        ${v.backportCaveat ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:0.25rem;">Note verification : ${esc(v.backportCaveat)}</div>` : ''}
+        ${v.backportCaveat ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:0.25rem;">Note de vérification : ${esc(v.backportCaveat)}</div>` : ''}
 
         <div class="cve-links-row">
-          ${refs.map((r) => `<a class="cve-ext-btn" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} &nearr;</a>`).join('')}
+          ${refs.map((r) => `<a class="cve-ext-btn" href="${safeUrl(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} &nearr;</a>`).join('')}
         </div>
       </div>`;
     }).join('');
@@ -1629,13 +1635,13 @@
 
         <div class="osint-grid">
           <div class="osint-card">
-            <h4>Identite, RDAP / WHOIS &amp; ASN BGP</h4>
+            <h4>Identité, RDAP / WHOIS &amp; ASN BGP</h4>
             <div class="kv-line"><span class="kv-k">Adresses IP</span><span class="kv-v mono">${esc((rep.ips || []).join(', ') || 'n/a')} ${rep.scope ? `[${esc(rep.scope)}]` : ''}</span></div>
-            <div class="kv-line"><span class="kv-k">ASN / Operateur</span><span class="kv-v mono">${esc([geo.asn, geo.org || geo.isp].filter(Boolean).join(' - ') || 'n/a')}</span></div>
+            <div class="kv-line"><span class="kv-k">ASN / Opérateur</span><span class="kv-v mono">${esc([geo.asn, geo.org || geo.isp].filter(Boolean).join(' - ') || 'n/a')}</span></div>
             <div class="kv-line"><span class="kv-k">Localisation IP</span><span class="kv-v">${esc([geo.city, geo.region, geo.country].filter(Boolean).join(', ') || 'n/a')}</span></div>
             <div class="kv-line"><span class="kv-k">Registrar RDAP</span><span class="kv-v">${esc(rdap.registrar || 'n/a')}</span></div>
             <div class="kv-line"><span class="kv-k">DNSSEC</span><span class="kv-v mono" style="color:${rdap.dnssecSigned ? 'var(--green)' : 'var(--amber)'}">${rdap.domainName ? (rdap.dnssecSigned ? 'Signe (actif)' : 'Non signe') : 'n/a'}</span></div>
-            <div class="kv-line"><span class="kv-k">Bloc Reseau / Abuse</span><span class="kv-v mono">${esc([rdap.networkName, rdap.ipRange, rdap.abuseContact].filter(Boolean).join(' | ') || 'n/a')}</span></div>
+            <div class="kv-line"><span class="kv-k">Bloc Réseau / Abuse</span><span class="kv-v mono">${esc([rdap.networkName, rdap.ipRange, rdap.abuseContact].filter(Boolean).join(' | ') || 'n/a')}</span></div>
           </div>
 
           <div class="osint-card">
@@ -1645,7 +1651,7 @@
             <div class="kv-line"><span class="kv-k">CNAME / PTR</span><span class="kv-v mono">${esc(dns.cname || Object.values(dns.ptr || {}).flat().join(', ') || 'n/a')}</span></div>
             <div class="kv-line"><span class="kv-k">Politique SPF</span><span class="kv-v mono" style="color:${es.missingSpf || es.permissiveSpf ? 'var(--amber)' : 'var(--green)'}">${esc(es.missingSpf ? 'Absent' : (es.spfPolicy || 'Present'))}</span></div>
             <div class="kv-line"><span class="kv-k">Politique DMARC</span><span class="kv-v mono" style="color:${es.missingDmarc ? 'var(--amber)' : 'var(--green)'}">${esc(es.missingDmarc ? 'Absent' : (es.dmarcPolicy || 'Present'))}</span></div>
-            ${(dns.detectedProviders || []).length ? `<div style="margin-top:0.45rem;"><span style="font-size:0.72rem;color:var(--muted);">Ecosysteme SaaS / Cloud detecte :</span><div class="chip-wrap">${dns.detectedProviders.map((p) => `<span class="chip">${esc(p)}</span>`).join('')}</div></div>` : ''}
+            ${(dns.detectedProviders || []).length ? `<div style="margin-top:0.45rem;"><span style="font-size:0.72rem;color:var(--muted);">Écosystème SaaS / Cloud détecté :</span><div class="chip-wrap">${dns.detectedProviders.map((p) => `<span class="chip">${esc(p)}</span>`).join('')}</div></div>` : ''}
           </div>
         </div>
 
@@ -1654,9 +1660,9 @@
             <h4 style="margin:0;">Transparence des Certificats (${esc(ct.source)}) &middot; ${subs.length} sous-domaine(s) / ${ct.certificatesCount || 0} certificat(s)</h4>
             <input type="search" data-ct-filter="${idx}" placeholder="Filtrer les sous-domaines..." style="max-width:230px;padding:0.25rem 0.5rem;font-size:0.76rem;" />
           </div>
-          ${(ct.issuers || []).length ? `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">Autorites de certification (CA) : <span class="mono">${esc(ct.issuers.join(' | '))}</span></div>` : ''}
+          ${(ct.issuers || []).length ? `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">Autorités de certification (CA) : <span class="mono">${esc(ct.issuers.join(' | '))}</span></div>` : ''}
           <div class="chip-wrap" id="ctSubs-${idx}" style="max-height:190px;overflow-y:auto;">
-            ${subs.length ? subs.map((s) => `<span class="chip mono" data-sub-item="${esc(s)}">${esc(s)} <button class="btn btn-xs" style="padding:0.05rem 0.35rem;font-size:0.67rem;" data-scan-sub="${esc(s)}" title="Envoyer vers la barre de scan">Cibler</button></span>`).join('') : '<span style="color:var(--muted);font-size:0.78rem;">Aucun sous-domaine public recense.</span>'}
+            ${subs.length ? subs.map((s) => `<span class="chip mono" data-sub-item="${esc(s)}">${esc(s)} <button class="btn btn-xs" style="padding:0.05rem 0.35rem;font-size:0.67rem;" data-scan-sub="${esc(s)}" title="Envoyer vers la barre de scan">Cibler</button></span>`).join('') : '<span style="color:var(--muted);font-size:0.78rem;">Aucun sous-domaine public recensé.</span>'}
           </div>
         </div>` : ''}
 
@@ -1669,7 +1675,7 @@
         </div>` : ''}
 
         ${obs.length ? `<div>
-          <div style="font-size:0.74rem;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:0.4rem;">Observations d'hygiene OSINT (${obs.length})</div>
+          <div style="font-size:0.74rem;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:0.4rem;">Observations d'hygiène OSINT (${obs.length})</div>
           ${obs.map((n) => `<div class="finding-card sev-${esc(n.severity === 'info' ? 'low' : n.severity)}">
             <div><span class="sev-pill sp-${esc(n.severity)}">${esc(n.severity)}</span> <strong style="margin-left:0.35rem;">${esc(n.title)}</strong></div>
             <div class="mono" style="font-size:0.76rem;color:#93c5fd;margin:0.25rem 0;">Preuve : ${esc(n.evidence)}</div>
@@ -1724,7 +1730,7 @@
     $('osintInput').value = query;
     const activeWeb = $('chkOsintWeb').checked;
     if (activeWeb && !$('chkAuth').checked && query !== '127.0.0.1' && query !== '::1' && query.toLowerCase() !== 'localhost') {
-      showErr("L'option Surface Web active contacte directement la cible : cochez l'autorisation (-y) en haut a droite.");
+      showErr("L'option Surface Web active contacte directement la cible : cochez l'autorisation (-y) en haut à droite.");
       return;
     }
 
@@ -1746,11 +1752,11 @@
       if (doc.osint) {
         state.osintReports = [doc.osint, ...state.osintReports.filter((x) => x.query !== doc.osint.query)].slice(0, 8);
         renderOSINTPane();
-        $('statusText').textContent = `OSINT termine pour ${query} en ${Number(doc.osint.durationMs || 0).toFixed(0)} ms`;
+        $('statusText').textContent = `OSINT terminé pour ${query} en ${Number(doc.osint.durationMs || 0).toFixed(0)} ms`;
       }
     } catch (err) {
       showErr(err.message || String(err));
-      $('statusText').textContent = 'Echec OSINT';
+      $('statusText').textContent = 'Échec OSINT';
     } finally {
       $('btnRunOsint').disabled = false;
     }
@@ -1797,7 +1803,7 @@
   async function startScan() {
     showErr('');
     if (!$('chkAuth').checked) {
-      showErr("Confirmation requise : cochez 'J ai l autorisation d analyser ces cibles (-y)' avant de lancer le scan.");
+      showErr("Confirmation requise : cochez 'J'ai l'autorisation d'analyser ces cibles (-y)' avant de lancer le scan.");
       return;
     }
     const target = $('targetInput').value.trim();
@@ -1893,7 +1899,7 @@
             document.querySelectorAll('[data-exp]').forEach((b) => { b.disabled = false; });
             $('progFill').style.width = '100%';
             $('progPct').textContent = '100%';
-            $('statusText').textContent = `Termine en ${(ev.report.summary.durationMs / 1000).toFixed(2)} s (${ev.report.summary.openPorts} port(s) ouvert(s))`;
+            $('statusText').textContent = `Terminé en ${(ev.report.summary.durationMs / 1000).toFixed(2)} s (${ev.report.summary.openPorts} port(s) ouvert(s))`;
           }
         }
       }
@@ -1927,7 +1933,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ format, report: state.report }),
       });
-      if (!resp.ok) return;
+      if (!resp.ok) {
+        const doc = await resp.json().catch(() => ({}));
+        showErr(`Export impossible : ${doc.error || `erreur HTTP ${resp.status}`}`);
+        return;
+      }
       const blob = await resp.blob();
       const extMap = { nmap: 'txt', html: 'html', json: 'json', sarif: 'sarif', csv: 'csv' };
       const a = document.createElement('a');
