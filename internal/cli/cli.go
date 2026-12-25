@@ -26,7 +26,7 @@ import (
 )
 
 // Version is set at compile time via -ldflags "-X github.com/abiyeenzo/sentinel-net/internal/cli.Version=...".
-var Version = "1.2.0"
+var Version = "1.3.0"
 
 // IO encapsulates CLI streams and terminal capabilities for clean testing.
 type IO struct {
@@ -55,7 +55,7 @@ func DefaultIO() IO {
 }
 
 func helpText(bin string) string {
-	return fmt.Sprintf(`Sentinel Net v%s - Audit reseau defensif, correlation CVE et reconnaissance OSINT
+	return fmt.Sprintf(`Sentinel Net v%s - Audit réseau défensif, corrélation CVE et reconnaissance OSINT
 
 USAGE:
   %s [options] <cible1> [cible2 ...] -y
@@ -64,55 +64,55 @@ USAGE:
   %s interfaces [--json]
   %s profiles [--json]
   %s diff <baseline.json> <courant.json> [--format <json|table|markdown>] [--fail-on-drift]
-  %s serve [--host 127.0.0.1] [--port 3000]
+  %s serve [--host 127.0.0.1] [--port 3000] [--allow-remote]
 
 RACCOURCIS RAPIDES (STYLE NMAP):
-  <cible>                     IP (192.168.1.1, ::1), CIDR (192.168.1.0/24), plage ou nom d'hote (-R)
+  <cible>                     IP (192.168.1.1, ::1), CIDR (192.168.1.0/24), plage ou nom d'hôte (-R)
   -y, --authorized            Confirme l'autorisation explicite d'auditer les cibles (OBLIGATOIRE en scan actif)
   -F                          Scan rapide (profil quick : 18 ports critiques)
   -p <ports>                  Ports ou plages (ex: -p 22,80,443,8000-8050) ou -p- (ports 1-4096)
-  --top-ports <N>             Scanne les N ports les plus courants (1 a 95)
-  -P, --profile <nom>         Profil metier : quick | web | infra | database | containers | iot | top100
-  -sV, --banner               Detection passive des services, versions et bannieres TCP
-  -sC                         Audit non-intrusif des certificats TLS X.509 et en-tetes HTTP
-  --vuln, --script=vuln       Correlation CVE passive avec scope de versions affectees et liens NVD/CVE.org
-  --cve-online                Enrichissement CVE temps reel via l'API officielle NIST NVD v2.0 (CPE)
+  --top-ports <N>             Scanné les N ports les plus courants (1 à 95)
+  -P, --profile <nom>         Profil métier : quick | web | infra | database | containers | iot | top100
+  -sV, --banner               Détection passive des services, versions et bannières TCP
+  -sC                         Audit non-intrusif des certificats TLS X.509 et en-têtes HTTP
+  --vuln, --script=vuln       Corrélation CVE passive avec scope de versions affectées et liens NVD/CVE.org
+  --cve-online                Enrichissement CVE temps réel via l'API officielle NIST NVD v2.0 (CPE)
   --osint                     Enrichir le scan avec la reconnaissance OSINT (DNS, SPF/DMARC, CT crt.sh, RDAP, ASN)
-  -A, -i, --inspect           Audit complet tout-en-un : versions (-sV) + TLS + HTTP + correlation CVE
-  -T1 .. -T5                  Cadence d'execution : -T1 prudent, -T2 poli, -T3 normal, -T4 rapide, -T5 turbo
+  -A, -i, --inspect           Audit complet tout-en-un : versions (-sV) + TLS + HTTP + corrélation CVE
+  -T1 .. -T5                  Cadence d'exécution : -T1 prudent, -T2 poli, -T3 normal, -T4 rapide, -T5 turbo
   -iL, --targets-file <f>     Lire la liste des cibles depuis un fichier texte
-  -R, --resolve               Activer la resolution DNS des noms d'hotes (-n pour desactiver)
+  -R, --resolve               Activer la résolution DNS des noms d'hôtes (-n pour désactiver)
   --open                      Afficher uniquement les ports ouverts (alias --open-only)
   --nmap                      Afficher la sortie console au format classique Nmap
 
-RECONNAISSANCE OSINT DEDIEE:
+RECONNAISSANCE OSINT DÉDIÉE:
   %s osint <cible>            Collecte passive DNS (A/AAAA/MX/NS/TXT/SPF/DMARC), CT (crt.sh), RDAP et Geo/ASN
   --web                       Inspecter en plus /.well-known/security.txt, /robots.txt et technologies Web (requiert -y)
 
 SORTIES ET RAPPORTS:
   -oN <fichier>               Enregistrer le rapport texte style Nmap (inclut |_ vulns: et liens CVE)
   -oJ <fichier>               Enregistrer le rapport JSON structure
-  -oS <fichier>               Enregistrer le rapport SARIF 2.1.0 (regles de posture + CVE)
+  -oS <fichier>               Enregistrer le rapport SARIF 2.1.0 (règles de posture + CVE)
   -oM <fichier>               Enregistrer le rapport Markdown
-  -oH, --report-html <f>      Generer un rapport HTML visuel autonome avec liens CVE cliquables
-  -oA <prefixe>               Generer d'un coup <prefixe>.txt, .json, .html et .sarif
+  -oH, --report-html <f>      Générer un rapport HTML visuel autonome avec liens CVE cliquables
+  -oA <préfixe>               Générer d'un coup <préfixe>.txt, .json, .html et .sarif
   -f, --format <fmt>          Format stdout : table | nmap | json | sarif | markdown | csv | html
-  -o, --output <fichier>      Ecrire la sortie principale dans un fichier
+  -o, --output <fichier>      Écrire la sortie principale dans un fichier
 
-SUIVI DE DERIVE (BASELINE) ET REGLES CI:
+SUIVI DE DÉRIVE (BASELINE) ET RÈGLES CI:
   --save-baseline <fichier>   Enregistrer un snapshot signe SHA-256
   --compare <fichier>         Comparer le scan courant avec une baseline existante
-  --fail-on-drift             Retourner le code 3 si l'exposition a change
+  --fail-on-drift             Retourner le code 3 si l'exposition a changé
   --fail-on-severity <niv>    Retourner le code 3 si constat ou CVE >= critical | high | medium | low
 
-REGLAGES MOTEUR AVANCES:
-  --timeout <100-15000>       Timeout par sonde en ms (defaut: 1000)
-  -c, --concurrency <1-128>   Sondes paralleles max (defaut: 24)
-  --retries <0-3>             Nouvelles tentatives sur timeout (defaut: 0)
-  --delay-ms <0-5000>         Pause entre sondes en ms (defaut: 0)
-  --max-hosts <1-1024>        Plafond d'hotes analyses (defaut: 256)
-  --max-ports <1-4096>        Plafond de ports par hote (defaut: 1024)
-  --no-color                  Desactiver les couleurs ANSI
+RÉGLAGES MOTEUR AVANCÉS:
+  --timeout <100-15000>       Timeout par sonde en ms (défaut: 1000)
+  -c, --concurrency <1-128>   Sondes parallèles max (défaut: 24)
+  --retries <0-3>             Nouvelles tentatives sur timeout (défaut: 0)
+  --delay-ms <0-5000>         Pause entre sondes en ms (défaut: 0)
+  --max-hosts <1-1024>        Plafond d'hôtes analyses (défaut: 256)
+  --max-ports <1-4096>        Plafond de ports par hôte (défaut: 1024)
+  --no-color                  Désactiver les couleurs ANSI
   -q, --quiet                 Masquer la progression sur stderr
   -V, --version               Afficher la version
   -h, --help                  Afficher cette aide
@@ -186,6 +186,7 @@ var boolFlags = map[string]string{
 	"--cve-online":    "cve-online",
 	"--osint":         "osint",
 	"--web":           "web",
+	"--allow-remote":  "allow-remote",
 	"--json":          "json",
 	"--nmap":          "nmap-fmt",
 	"--open":          "open",
@@ -292,6 +293,14 @@ func looksLikeTargetToken(s string) bool {
 		return true
 	}
 	return strings.ContainsAny(s, ".:/")
+}
+
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func parseIntOpt(vals map[string]string, name string, def int) (int, error) {
@@ -481,7 +490,7 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 			raw, _ := json.MarshalIndent(map[string]any{"interfaces": ifaces}, "", "  ")
 			_, _ = fmt.Fprintf(ioCfg.Stdout, "%s\n", string(raw))
 		} else {
-			_, _ = fmt.Fprintf(ioCfg.Stdout, "Interfaces reseau locales (%d) :\n", len(ifaces))
+			_, _ = fmt.Fprintf(ioCfg.Stdout, "Interfaces réseau locales (%d) :\n", len(ifaces))
 			for _, nic := range ifaces {
 				addrDisp := nic.CIDR
 				if addrDisp == "" {
@@ -502,7 +511,7 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 			raw, _ := json.MarshalIndent(map[string]any{"profiles": all}, "", "  ")
 			_, _ = fmt.Fprintf(ioCfg.Stdout, "%s\n", string(raw))
 		} else {
-			_, _ = fmt.Fprintf(ioCfg.Stdout, "Profils de ports integres (%d) :\n", len(all))
+			_, _ = fmt.Fprintf(ioCfg.Stdout, "Profils de ports intégrés (%d) :\n", len(all))
 			for _, p := range all {
 				_, _ = fmt.Fprintf(ioCfg.Stdout, "  - %-12s (%3d ports) : %s\n", p.ID, len(p.Ports), p.Description)
 			}
@@ -556,6 +565,9 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 		}
 		if host == "" {
 			host = "127.0.0.1"
+		}
+		if !isLoopbackHost(host) && !bools["allow-remote"] {
+			return 2, fmt.Errorf("refusing to expose the unauthenticated console on %q: pass --allow-remote to confirm", host)
 		}
 		explicitPort := false
 		portNum := 3000

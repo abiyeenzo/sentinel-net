@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"io"
 	"net"
 	"net/http"
 	"strings"
@@ -28,7 +27,11 @@ var dashboardHTML []byte
 //go:embed static/logo.svg
 var logoSVG []byte
 
-const maxRequestBodyBytes = 2 << 20 // 2 MiB
+const (
+	maxRequestBodyBytes = 2 << 20 // 2 MiB
+	// Scan (baseline) and export requests carry complete reports.
+	maxReportBodyBytes = 64 << 20 // 64 MiB
+)
 
 // Server hosts the local Sentinel Net HTTP & Desktop GUI console.
 type Server struct {
@@ -93,10 +96,14 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func decodeJSONBody(r *http.Request, dst any) error {
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, limit int64, dst any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	defer r.Body.Close()
-	dec := json.NewDecoder(io.LimitReader(r.Body, maxRequestBodyBytes))
-	if err := dec.Decode(dst); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(dst); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return errors.New("request body too large")
+		}
 		return errors.New("invalid JSON request body")
 	}
 	return nil
@@ -115,7 +122,7 @@ func StartDesktop(addr, version string) (*Server, error) {
 // StartWithOptions binds and starts the server with optional desktop window lifecycle management.
 func StartWithOptions(addr, version string, desktopMode bool) (*Server, error) {
 	if version == "" {
-		version = "1.0.0"
+		version = "dev"
 	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -146,7 +153,7 @@ func StartWithOptions(addr, version string, desktopMode bool) (*Server, error) {
 	mux.HandleFunc("/api/window-closed", s.handleWindowClosed)
 
 	s.httpSrv = &http.Server{
-		Handler:           mux,
+		Handler:           guard(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -193,7 +200,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(dashboardHTML)
 }
@@ -287,7 +294,7 @@ func (s *Server) handleCancel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body cancelRequest
-	if err := decodeJSONBody(r, &body); err != nil {
+	if err := decodeJSONBody(w, r, maxRequestBodyBytes, &body); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
@@ -312,7 +319,7 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req scanRequest
-	if err := decodeJSONBody(r, &req); err != nil {
+	if err := decodeJSONBody(w, r, maxReportBodyBytes, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
@@ -455,7 +462,7 @@ func (s *Server) handleOSINT(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req osintRequest
-	if err := decodeJSONBody(r, &req); err != nil {
+	if err := decodeJSONBody(w, r, maxRequestBodyBytes, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
@@ -495,7 +502,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req exportRequest
-	if err := decodeJSONBody(r, &req); err != nil {
+	if err := decodeJSONBody(w, r, maxReportBodyBytes, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}

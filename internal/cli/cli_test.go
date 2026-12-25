@@ -364,3 +364,11 @@ func TestVulnScopeLinksAndOSINTIntegration(t *testing.T) {
 		t.Fatalf("unexpected /api/osint payload: %s", apiBuf.String())
 	}
 }
+
+func TestServeRefusesRemoteBindByDefault(t *testing.T) {
+	var out, errOut bytes.Buffer
+	code := Run(context.Background(), []string{"serve", "--host", "0.0.0.0", "--port", "0"}, IO{Stdout: &out, Stderr: &errOut})
+	if code != 2 || !strings.Contains(errOut.String(), "--allow-remote") {
+		t.Fatalf("code=%d stderr=%s", code, errOut.String())
+	}
+}
