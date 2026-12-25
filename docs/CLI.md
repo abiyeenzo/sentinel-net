@@ -152,3 +152,33 @@ La note ne vaut que pour ce qui a été testé :
 | Aucun port n'a répondu | N/D |
 
 Sources des données : [NVD](https://nvd.nist.gov/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [OSV](https://osv.dev/). Ce produit utilise les données de l'API NVD mais n'est ni approuvé ni certifié par la NVD.
+
+## 8. Rapport dirigeant et preuve de correction
+
+```bash
+# Avant les corrections
+sentinel-net -A --vuln 10.0.0.0/24 -y --save-baseline avant.json --executive rapport.html
+# Après
+sentinel-net -A --vuln 10.0.0.0/24 -y --compare avant.json --executive preuve.html
+```
+
+« Plus détecté » signifie que la machine a répondu, que le port a été testé et que le problème n'apparaît plus. Un service qui masque sa version disparaît aussi des CVE : contrôlez la version sur le serveur en cas de doute.
+
+## 9. Surveillance
+
+```bash
+sentinel-net watch 10.0.0.0/24 -A --vuln -y --every 24h --alert-email admin@example.com
+```
+
+Chaque contrôle est enregistré dans le dossier `--state` avec son rapport dirigeant. Une alerte part pour un nouveau port ouvert, une machine qui ne répond plus ou un nouveau problème confirmé de gravité moyenne ou plus. Si l'envoi échoue, il est retenté au contrôle suivant.
+
+| Variable | Rôle |
+|---|---|
+| `SENTINEL_WEBHOOK_URL` | Webhook compatible Slack, Mattermost ou Discord |
+| `SENTINEL_SMTP_ADDR` | Serveur d'envoi, `hôte:port` (465 ou 587) |
+| `SENTINEL_SMTP_FROM` | Adresse d'expéditeur |
+| `SENTINEL_SMTP_USER`, `SENTINEL_SMTP_PASSWORD` | Identifiants, si le serveur les demande |
+
+WhatsApp n'accepte pas de webhook direct : il faut passer par un service relais qui reçoit le JSON (`text`) et l'envoie.
+
+Avec cron ou une tâche planifiée, ajoutez `--once` pour un seul contrôle par lancement.

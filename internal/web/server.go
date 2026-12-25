@@ -526,7 +526,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 	contentType := "text/plain; charset=utf-8"
 	ext := "txt"
 	switch fmtName {
-	case "html":
+	case "html", "executive":
 		contentType = "text/html; charset=utf-8"
 		ext = "html"
 	case "json":

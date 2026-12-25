@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.0.0
+
+### Ajouts
+
+- `watch` : contrôle répété du même périmètre, avec alerte par e-mail ou webhook quand la situation se dégrade.
+- `--executive` : rapport d'une page pour un dirigeant, avec trois priorités et leur correction. Aussi disponible dans l'interface.
+- Avec `--compare`, ce rapport montre point par point ce qui n'est plus détecté. Une machine qui ne répond plus n'est jamais comptée comme corrigée.
+
 ## 1.4.0
 
 ### Ajouts

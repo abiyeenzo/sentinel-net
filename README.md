@@ -22,6 +22,9 @@ Plateforme autonome d'audit réseau défensif, de **corrélation de vulnérabili
 
 ## Fonctionnalités principales
 
+- **Surveillance** : `watch` répète le contrôle et alerte par e-mail ou webhook quand la situation se dégrade.
+- **Rapport dirigeant** : une page en français, trois priorités, leur correction et la preuve avant/après.
+- **Base CVE hors ligne** : données NVD et CISA KEV intégrées, correctifs Debian et Ubuntu avec `update-db`.
 - **Scan TCP multi-hôtes rapide et déterministe** : IPv4, IPv6, sous-réseaux CIDR (`/22` a `/32`), plages d'IP, cadences `-T1` a `-T5` et profils métier (`quick`, `web`, `database`, `infra`, `containers`, `iot`, `top100`).
 - **Corrélation CVE avec scope affecté et liens officiels (`--vuln`, `--script=vuln`, `--cve-online`)** : identification passive des versions logicielles (CPE 2.3), affichage du **périmètre exact des versions vulnérables** (ex. `>= 8.5p1, < 9.8p1`), de la **version corrigée**, des réserves de rétroportage Linux et des **liens directs cliquables vers NIST NVD, CVE.org et l'avis éditeur** (catalogue hors-ligne intégré + enrichissement optionnel en direct via l'API NIST NVD v2.0).
 - **Suite complète de reconnaissance OSINT (`sentinel-net osint`, `--osint`)** : collecte parallèle DNS (`A`, `AAAA`, `CNAME`, `MX`, `NS`, `TXT`, `PTR`), contrôle anti-spoofing **SPF / DMARC**, détection de l'écosystème SaaS/Cloud, découverte passive de sous-domaines via les journaux de transparence des certificats **`crt.sh`**, attribution **RDAP / WHOIS** (registrar, DNSSEC, bloc IP, contact abuse), **ASN BGP** et inspection optionnelle `security.txt` (RFC 9116) / `robots.txt`.
@@ -61,10 +64,10 @@ curl -fsSL https://raw.githubusercontent.com/abiyeenzo/sentinel-net/main/scripts
 
 ### Linux (Debian / Ubuntu / Kali & binaires statiques)
 
-1. **Paquet bureau & CLI `.deb` (`sentinel-net_1.4.0_amd64.deb` ou `arm64.deb`)** :
+1. **Paquet bureau & CLI `.deb` (`sentinel-net_2.0.0_amd64.deb` ou `arm64.deb`)** :
 
 ```bash
-sudo apt install ./sentinel-net_1.4.0_amd64.deb
+sudo apt install ./sentinel-net_2.0.0_amd64.deb
 ```
 
 2. **Installation rapide toutes distributions** :

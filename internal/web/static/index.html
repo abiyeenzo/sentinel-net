@@ -662,6 +662,7 @@
       <span id="baseBadge" class="mono" style="font-size:0.72rem;color:var(--accent);"></span>
       <button class="btn btn-xs" data-exp="nmap" disabled>Export Nmap (.txt)</button>
       <button class="btn btn-xs" data-exp="html" disabled>Rapport HTML</button>
+      <button class="btn btn-xs" data-exp="executive" disabled>Rapport dirigeant</button>
       <button class="btn btn-xs" data-exp="json" disabled>JSON</button>
       <button class="btn btn-xs" data-exp="sarif" disabled>SARIF</button>
       <button class="btn btn-xs" data-exp="csv" disabled>CSV</button>
@@ -1943,10 +1944,10 @@
         return;
       }
       const blob = await resp.blob();
-      const extMap = { nmap: 'txt', html: 'html', json: 'json', sarif: 'sarif', csv: 'csv' };
+      const extMap = { nmap: 'txt', html: 'html', executive: 'html', json: 'json', sarif: 'sarif', csv: 'csv' };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `sentinel-net-audit.${extMap[format] || 'txt'}`;
+      a.download = `sentinel-net-${format === 'executive' ? 'dirigeant' : 'audit'}.${extMap[format] || 'txt'}`;
       a.click();
       URL.revokeObjectURL(a.href);
     });

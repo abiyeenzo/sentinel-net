@@ -27,7 +27,7 @@ import (
 )
 
 // Version is set at compile time via -ldflags "-X github.com/abiyeenzo/sentinel-net/internal/cli.Version=...".
-var Version = "1.4.0"
+var Version = "2.0.0"
 
 // IO encapsulates CLI streams and terminal capabilities for clean testing.
 type IO struct {
@@ -64,6 +64,7 @@ USAGE:
   %s gui
   %s interfaces [--json]
   %s profiles [--json]
+  sentinel-net watch <cible> -y [--every 24h] [--once] [--state dossier] [--alert-email adresse]
   sentinel-net update-db                Actualiser la base CVE hors ligne (NVD, CISA KEV, Debian, Ubuntu)
   %s diff <baseline.json> <courant.json> [--format <json|table|markdown>] [--fail-on-drift]
   %s serve [--host 127.0.0.1] [--port 3000] [--allow-remote]
@@ -103,6 +104,7 @@ SORTIES ET RAPPORTS:
 
 SUIVI DE DÉRIVE (BASELINE) ET RÈGLES CI:
   --save-baseline <fichier>   Enregistrer un snapshot avec empreinte SHA-256
+  --executive <fichier.html>  Rapport dirigeant : priorités, corrections, avant/après avec --compare
   --cve-db <fichier>          Utiliser cette base CVE hors ligne
   --compare <fichier>         Comparer le scan courant avec une baseline existante
   --fail-on-drift             Retourner le code 3 si l'exposition a changé
@@ -161,6 +163,7 @@ var valueFlags = map[string]string{
 	"-oA":                "out-all",
 	"--save-baseline":    "save-baseline",
 	"--compare":          "compare",
+	"--executive":        "executive",
 	"--cve-db":           "cve-db",
 	"--fail-on-severity": "fail-on-severity",
 	"--script":           "script",
@@ -394,6 +397,10 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 		}
 	}
 
+	if argv[0] == "watch" {
+		return runWatch(parentCtx, argv[1:], ioCfg)
+	}
+
 	vals, bools, pos, err := parseArgs(argv)
 	if err != nil {
 		return 2, err
@@ -432,7 +439,7 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 				sub = "scan"
 				posTargets = pos
 			} else {
-				return 2, fmt.Errorf("unknown command %q (expected target IP/CIDR or command: scan, osint, update-db, gui, interfaces, profiles, diff, serve)", pos[0])
+				return 2, fmt.Errorf("unknown command %q (expected target IP/CIDR or command: scan, osint, watch, update-db, gui, interfaces, profiles, diff, serve)", pos[0])
 			}
 		}
 	}
@@ -801,12 +808,20 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 		return 2, err
 	}
 
+	var previous *scanner.Report
 	if vals["compare"] != "" {
 		baseSnap, err := baseline.LoadFile(vals["compare"], false)
 		if err != nil {
 			return 2, err
 		}
-		rep.Drift = baseline.Compare(&baseSnap.Report, rep)
+		previous = &baseSnap.Report
+		rep.Drift = baseline.Compare(previous, rep)
+	}
+
+	if path := vals["executive"]; path != "" {
+		if err := os.WriteFile(path, []byte(report.FormatExecutive(rep, previous)), 0o644); err != nil {
+			return 2, err
+		}
 	}
 
 	if vals["save-baseline"] != "" {

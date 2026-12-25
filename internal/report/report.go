@@ -1096,6 +1096,8 @@ func Format(rep *scanner.Report, opts Options) (string, error) {
 		return FormatTable(rep, opts.Color, opts.OpenOnly), nil
 	case "nmap":
 		return FormatNmap(rep, opts.OpenOnly), nil
+	case "executive":
+		return FormatExecutive(rep, nil), nil
 	case "sarif":
 		return FormatSARIF(rep)
 	case "markdown", "md":
