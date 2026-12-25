@@ -24,8 +24,19 @@ jobs:
         with:
           go-version: stable
 
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+
       - name: go vet
         run: go vet ./...
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+      - name: Console JavaScript syntax
+        run: |
+          python3 -c "import re;s=open('internal/web/static/index.html').read();print('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)))" > "$RUNNER_TEMP/console.js"
+          node --check "$RUNNER_TEMP/console.js"
 
       - name: go test (with race detector)
         run: go test -v -race ./...

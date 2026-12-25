@@ -9,7 +9,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   windows:
@@ -23,7 +27,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.24.x'
+          go-version: stable
 
       - name: Build Windows executables (amd64 & arm64 with embedded icon)
         shell: pwsh
@@ -31,7 +35,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
-          $version = "1.2.0"
+          $version = "1.3.0"
           if ($env:GITHUB_REF_NAME -match "^v(\d+\.\d+\.\d+.*)") {
             $version = $Matches[1]
           }
@@ -136,14 +140,14 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.24.x'
+          go-version: stable
 
       - name: Build static Linux binaries and .deb packages (amd64 & arm64)
         run: |
           set -euo pipefail
           mkdir -p dist
 
-          VERSION="1.2.0"
+          VERSION="1.3.0"
           if [[ "${GITHUB_REF_NAME}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*) ]]; then
             VERSION="${BASH_REMATCH[1]}"
           fi
@@ -181,11 +185,11 @@ jobs:
           Section: net
           Priority: optional
           Architecture: ${ARCH}
-          Maintainer: Sentinel Net Maintainers <noreply@github.com>
+          Maintainer: Abiye Enzo <93532759+abiyeenzo@users.noreply.github.com>
           Homepage: https://github.com/abiyeenzo/sentinel-net
-          Description: Scanner defensif d'audit d'exposition reseau TCP, TLS et HTTP
-           Outil autonome compile en Go sans dependance externe, incluant une console
-           Web locale, des profils de ports et un suivi d'integrite SHA-256.
+          Description: Scanner défensif d'audit d'exposition réseau TCP, TLS et HTTP
+           Outil autonome compilé en Go sans dépendance externe, incluant une console
+           Web locale, des profils de ports et un suivi d'intégrité SHA-256.
           EOF
             sed -i 's/^          //' "${DEB_ROOT}/DEBIAN/control"
             chmod 0755 "${DEB_ROOT}/DEBIAN"
@@ -226,14 +230,14 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.24.x'
+          go-version: stable
 
       - name: Build macOS binaries and Universal .dmg Application Bundle
         run: |
           set -euo pipefail
           mkdir -p dist
 
-          VERSION="1.2.0"
+          VERSION="1.3.0"
           if [[ "${GITHUB_REF_NAME}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*) ]]; then
             VERSION="${BASH_REMATCH[1]}"
           fi
@@ -307,8 +311,19 @@ jobs:
     name: Checksums & Release Bundle
     needs: [windows, linux, macos]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check that the tag matches the source version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: grep -qF "var Version = \"${GITHUB_REF_NAME#v}\"" internal/cli/cli.go
+
       - name: Download all platform artifacts
         uses: actions/download-artifact@v8
         with:
@@ -330,6 +345,12 @@ jobs:
           path: release-assets/*
           retention-days: 30
           if-no-files-found: error
+
+      - name: Attest build provenance
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: release-assets/*
 
       - name: Publish GitHub Release on version tags
         if: startsWith(github.ref, 'refs/tags/v')
