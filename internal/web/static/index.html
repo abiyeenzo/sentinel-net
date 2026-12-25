@@ -861,6 +861,7 @@
             <div class="kpi-lbl">Posture globale</div>
             <div class="kpi-val mono" id="kpiScore">--</div>
             <div class="kpi-sub" id="kpiGrade">En attente</div>
+            <div class="kpi-sub" id="scoreLimits"></div>
           </div>
           <div class="kpi-card">
             <div class="kpi-lbl">Ports ouverts</div>
@@ -966,6 +967,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  const scoreText = (r) => (r.grade === 'N/D' ? 'N/D' : `${r.score}/100 (${r.grade})`);
   const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? esc(u) : '#');
 
   function showErr(msg) {
@@ -992,7 +994,7 @@
     const os = $('chkOSINT').checked;
     const r = $('chkDNS').checked;
 
-    if (ports === '-' || ports === '1-4096') {
+    if (ports === '-' || ports === '1-65535') {
       parts.push('-p-');
     } else if (ports) {
       parts.push('-p', ports);
@@ -1065,7 +1067,7 @@
     for (; i < tokens.length; i++) {
       const tok = tokens[i];
       if (tok === '-F') { prof = 'quick'; ports = ''; }
-      else if (tok === '-p-') { ports = '1-4096'; prof = ''; }
+      else if (tok === '-p-') { ports = '1-65535'; prof = ''; }
       else if (tok === '-p' || tok === '--ports') { ports = tokens[++i] || ''; prof = ''; }
       else if (tok.startsWith('-p') && tok.length > 2) { ports = tok.slice(2); prof = ''; }
       else if (tok === '-P' || tok === '--profile') { prof = tokens[++i] || 'top100'; }
@@ -1302,7 +1304,7 @@
       if (hostObj) {
         const lines = [
           `Sentinel Net scan report for ${hostObj.target} [scope: ${hostObj.scope}]`,
-          `Host posture: ${hostObj.risk.score}/100 (grade ${hostObj.risk.grade}) | ${hostObj.counts.open}/${hostObj.counts.total} open`,
+          `Host posture: ${scoreText(hostObj.risk)} | ${hostObj.counts.open}/${hostObj.counts.total} open`,
           '',
           'PORT       STATE     SERVICE           LATENCY    DETAILS',
         ];
@@ -1455,7 +1457,8 @@
     if (!state.report) return;
     const s = state.report.summary;
     const r = state.report.risk;
-    $('kpiScore').textContent = `${r.score}/100`;
+    $('kpiScore').textContent = r.grade === 'N/D' ? 'N/D' : `${r.score}/100`;
+    $('scoreLimits').textContent = ((r.coverage || {}).limits || []).join(' ');
     $('kpiScore').style.color = gradeStroke(r.score);
     $('kpiGrade').textContent = `Note ${r.grade} (${r.level})`;
     $('kpiOpen').textContent = String(s.openPorts);

@@ -18,8 +18,10 @@ import (
 const (
 	HardMaxHosts    = 1024
 	DefaultMaxHosts = 256
-	HardMaxPorts    = 4096
-	DefaultMaxPorts = 1024
+	HardMaxPorts    = 65535
+	DefaultMaxPorts = HardMaxPorts
+	// MaxProbes bounds hosts x ports for a single scan.
+	MaxProbes = 5_000_000
 )
 
 // TargetHost represents a validated unicast scan target.

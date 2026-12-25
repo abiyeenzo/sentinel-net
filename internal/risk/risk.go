@@ -55,6 +55,7 @@ type HostSummary struct {
 	Level          string         `json:"level"`
 	OpenPortsCount int            `json:"openPortsCount"`
 	Counts         SeverityCounts `json:"counts"`
+	Coverage       Coverage       `json:"coverage"`
 	Findings       []Finding      `json:"findings"`
 }
 
@@ -64,6 +65,7 @@ type ScanSummary struct {
 	Grade              string         `json:"grade"`
 	Level              string         `json:"level"`
 	Counts             SeverityCounts `json:"counts"`
+	Coverage           Coverage       `json:"coverage"`
 	TotalFindings      int            `json:"totalFindings"`
 	ActionableFindings int            `json:"actionableFindings"`
 	Hosts              []HostSummary  `json:"hosts"`
@@ -77,12 +79,25 @@ type PortInput struct {
 	LatencyMs  float64
 	Service    services.ServiceInfo
 	Inspection *inspector.Result
+	Advisories []Advisory
+}
+
+// Advisory is the part of a CVE match that weighs on the posture score.
+type Advisory struct {
+	Product  string
+	Severity string
+	// Unconfirmed marks version matches a distribution may already have patched.
+	Unconfirmed bool
+	// Exploited marks CVEs listed in the CISA KEV catalog.
+	Exploited bool
 }
 
 // HostInput groups a host address and its port observations for evaluation.
 type HostInput struct {
 	Target       string
 	Observations []PortInput
+	PortsTested  int
+	Inspected    bool
 }
 
 var orderedRuleIDs = []string{
@@ -308,7 +323,8 @@ func buildFinding(ruleID, host string, port int, svcLabel, confidence, evidence,
 }
 
 // EvaluateHost evaluates open port observations for a single target host.
-func EvaluateHost(host string, observations []PortInput) HostSummary {
+func EvaluateHost(in HostInput) HostSummary {
+	host, observations := in.Target, in.Observations
 	findings := make([]Finding, 0)
 	openCount := 0
 
@@ -540,7 +556,8 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 		}
 	}
 
-	score := 100 - penalty
+	advPenalty, worstCVE := advisoryPenalty(observations)
+	score := 100 - penalty - advPenalty
 	if score < 0 {
 		score = 0
 	}
@@ -548,11 +565,36 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 		score = 100
 	}
 
+	answered := 0
+	for _, o := range observations {
+		if o.State == "open" || o.State == "closed" {
+			answered++
+		}
+	}
+	cov := newCoverage(in.PortsTested, answered, in.Inspected)
+	grade, level := "", ""
+	score, grade = cov.apply(score)
+	if grade == GradeNone {
+		level = "unknown"
+	} else {
+		levelCounts := counts
+		switch worstCVE {
+		case "critical":
+			levelCounts.Critical++
+		case "high":
+			levelCounts.High++
+		case "medium":
+			levelCounts.Medium++
+		}
+		level = computeLevel(score, levelCounts)
+	}
+
 	return HostSummary{
 		Host:           host,
 		Score:          score,
-		Grade:          ComputeGrade(score),
-		Level:          computeLevel(score, counts),
+		Grade:          grade,
+		Level:          level,
+		Coverage:       cov,
 		OpenPortsCount: openCount,
 		Counts:         counts,
 		Findings:       findings,
@@ -565,7 +607,7 @@ func EvaluateScan(hosts []HostInput) ScanSummary {
 	allFindings := make([]Finding, 0)
 
 	for _, h := range hosts {
-		hs := EvaluateHost(h.Target, h.Observations)
+		hs := EvaluateHost(h)
 		hostSummaries = append(hostSummaries, hs)
 		allFindings = append(allFindings, hs.Findings...)
 	}
@@ -602,25 +644,35 @@ func EvaluateScan(hosts []HostInput) ScanSummary {
 		}
 	}
 
-	score := 100
-	if len(hostSummaries) > 0 {
-		worst := 100
-		sum := 0
-		for _, hs := range hostSummaries {
-			if hs.Score < worst {
-				worst = hs.Score
-			}
-			sum += hs.Score
+	score, grade, level := 0, GradeNone, "unknown"
+	worst, sum, assessed := 100, 0, 0
+	cov := Coverage{Level: CoverageNone}
+	for _, hs := range hostSummaries {
+		cov = cov.merge(hs.Coverage)
+		if hs.Grade == GradeNone {
+			continue
 		}
-		avg := float64(sum) / float64(len(hostSummaries))
+		assessed++
+		sum += hs.Score
+		if hs.Score < worst {
+			worst = hs.Score
+		}
+		if levelOrder(hs.Level) > levelOrder(level) {
+			level = hs.Level
+		}
+	}
+	if assessed > 0 {
+		avg := float64(sum) / float64(assessed)
 		score = int(math.Round(float64(worst)*0.7 + avg*0.3))
+		grade = ComputeGrade(score)
 	}
 
 	return ScanSummary{
 		Score:              score,
-		Grade:              ComputeGrade(score),
-		Level:              computeLevel(score, counts),
+		Grade:              grade,
+		Level:              level,
 		Counts:             counts,
+		Coverage:           cov,
 		TotalFindings:      len(allFindings),
 		ActionableFindings: actionable,
 		Hosts:              hostSummaries,

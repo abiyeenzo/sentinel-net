@@ -9,6 +9,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/abiyeenzo/sentinel-net/internal/risk"
 	"github.com/abiyeenzo/sentinel-net/internal/scanner"
 )
 
@@ -338,8 +339,31 @@ func Compare(baseRep, currRep *scanner.Report) DriftReport {
 		}
 	}
 
+	// Wide scans keep only open ports: a tested port missing from the list is closed or filtered.
+	tested := func(rep *scanner.Report) map[int]bool {
+		m := make(map[int]bool)
+		if rep != nil {
+			for _, p := range rep.Configuration.Ports {
+				m[p] = true
+			}
+		}
+		return m
+	}
+	prevTested, currTested := tested(baseRep), tested(currRep)
+	for i := range newlyOpened {
+		if newlyOpened[i].PreviousState == "unscanned" && prevTested[newlyOpened[i].Port] {
+			newlyOpened[i].PreviousState = "not-open"
+		}
+	}
+	for i := range newlyClosed {
+		if newlyClosed[i].CurrentState == "not-scanned" && currTested[newlyClosed[i].Port] {
+			newlyClosed[i].CurrentState = "not-open"
+		}
+	}
+
 	var delta *ScoreDelta
-	if baseRep != nil && currRep != nil && baseRep.Risk.Grade != "" && currRep.Risk.Grade != "" {
+	if baseRep != nil && currRep != nil && baseRep.Risk.Grade != "" && currRep.Risk.Grade != "" &&
+		baseRep.Risk.Grade != risk.GradeNone && currRep.Risk.Grade != risk.GradeNone {
 		delta = &ScoreDelta{
 			PreviousScore: baseRep.Risk.Score,
 			CurrentScore:  currRep.Risk.Score,

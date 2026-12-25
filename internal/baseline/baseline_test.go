@@ -51,7 +51,7 @@ func TestRiskRulesAndBaselineDrift(t *testing.T) {
 		},
 	}
 
-	eval := risk.EvaluateHost("10.0.0.15", obs)
+	eval := risk.EvaluateHost(risk.HostInput{Target: "10.0.0.15", PortsTested: 65535, Inspected: true, Observations: obs})
 	if eval.Grade != "F" || eval.Level != "critical" {
 		t.Fatalf("expected critical F posture, got grade=%s level=%s score=%d", eval.Grade, eval.Level, eval.Score)
 	}

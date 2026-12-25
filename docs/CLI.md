@@ -88,7 +88,7 @@ Modules OSINT exécutés en parallèle :
 | Scan rapide (ports essentiels) | `nmap -F 192.168.1.1` | `sentinel-net -F 192.168.1.1 -y` |
 | Scanner des ports précis et plages | `nmap -p 22,80,443,8000-8050 10.0.0.5` | `sentinel-net -p 22,80,443,8000-8050 10.0.0.5 -y` |
 | Scanner les N ports les plus fréquents | `nmap --top-ports 25 10.0.0.5` | `sentinel-net --top-ports 25 10.0.0.5 -y` |
-| Plage étendue 1 à 4096 | `nmap -p 1-4096 10.0.0.5` | `sentinel-net -p- 10.0.0.5 -y` |
+| Les 65535 ports | `nmap -p- 10.0.0.5` | `sentinel-net -p- 10.0.0.5 -y` |
 | Identifier les services et bannières | `nmap -sV 10.0.0.5` | `sentinel-net -sV 10.0.0.5 -y` |
 | Vérifier les CVE connues et leur scope | `nmap -sV --script=vuln 10.0.0.5` | `sentinel-net -sV --script=vuln 10.0.0.5 -y` |
 | Vérifier TLS X.509 et en-têtes HTTP | `nmap -sC 10.0.0.5` | `sentinel-net -sC 10.0.0.5 -y` |

@@ -345,19 +345,13 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	portsSpec := strings.TrimSpace(req.Ports)
 	maxPorts := req.MaxPorts
 	if portsSpec == "-" {
-		portsSpec = "1-4096"
-		if maxPorts < netscope.HardMaxPorts {
-			maxPorts = netscope.HardMaxPorts
-		}
+		portsSpec = "1-65535"
 	}
 	if portsSpec == "" && profileName == "" {
 		profileName = "top100"
 	}
 	if maxPorts <= 0 {
 		maxPorts = netscope.DefaultMaxPorts
-		if strings.Contains(portsSpec, "-") {
-			maxPorts = netscope.HardMaxPorts
-		}
 	}
 
 	ports, err := netscope.ResolvePortSelection(portsSpec, profileName, maxPorts)
@@ -373,6 +367,9 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	conc := req.Concurrency
 	if conc <= 0 {
 		conc = 24
+		if len(ports) > scanner.WideScanPorts {
+			conc = scanner.MaxConcurrency
+		}
 	}
 
 	scanID := randomID()
@@ -414,6 +411,7 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 		"portsCount": len(ports),
 	})
 
+	lastPercent := -1.0
 	rep, err := scanner.ScanNetwork(scanCtx, scanner.NetworkOptions{
 		Targets:     resolvedTargets,
 		Ports:       ports,
@@ -430,6 +428,11 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 		CVEOnline:   req.CVEOnline,
 		OSINT:       req.OSINT,
 		OnProgress: func(ev scanner.ProgressEvent) {
+			// Wide scans would otherwise stream one line per closed port.
+			if ev.State != "open" && ev.Percent == lastPercent {
+				return
+			}
+			lastPercent = ev.Percent
 			sendEvent(map[string]any{
 				"type":    "progress",
 				"target":  ev.Target,

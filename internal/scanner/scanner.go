@@ -7,6 +7,7 @@ import (
 	"math"
 	"net"
 	"net/netip"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -27,6 +28,8 @@ const (
 	MaxConcurrency = 128
 	MinTimeout     = 100 * time.Millisecond
 	MaxTimeout     = 15 * time.Second
+	// WideScanPorts is the port count above which reports keep only open ports.
+	WideScanPorts = 4096
 )
 
 // ErrCancelled is returned whenever a scan is aborted via context cancellation.
@@ -81,10 +84,11 @@ type PortCounts struct {
 
 // HostRiskBrief embeds the host-level posture score inside a HostReport.
 type HostRiskBrief struct {
-	Score  int                 `json:"score"`
-	Grade  string              `json:"grade"`
-	Level  string              `json:"level"`
-	Counts risk.SeverityCounts `json:"counts"`
+	Score    int                 `json:"score"`
+	Grade    string              `json:"grade"`
+	Level    string              `json:"level"`
+	Counts   risk.SeverityCounts `json:"counts"`
+	Coverage risk.Coverage       `json:"coverage"`
 }
 
 // HostReport contains all observations and posture metrics for one scanned IP.
@@ -480,13 +484,47 @@ func ScanTCP(ctx context.Context, opts TCPOptions) ([]Observation, error) {
 	return results, nil
 }
 
+func openOnly(observations []Observation) []Observation {
+	open := make([]Observation, 0)
+	for _, o := range observations {
+		if o.State == "open" {
+			open = append(open, o)
+		}
+	}
+	return open
+}
+
+func advisories(matches []vuln.AdvisoryMatch) []risk.Advisory {
+	var out []risk.Advisory
+	for _, m := range matches {
+		// Handshake weaknesses already have their own posture rules.
+		if m.Confidence == "protocol-verified" {
+			continue
+		}
+		out = append(out, risk.Advisory{
+			Product:     m.Product,
+			Severity:    m.Severity,
+			Unconfirmed: m.Confidence == "distro-backport-possible",
+		})
+	}
+	return out
+}
+
 func computeLatencyStats(observations []Observation) LatencyStats {
+	return latencyStats(latencySamples(observations))
+}
+
+func latencySamples(observations []Observation) []float64 {
 	samples := make([]float64, 0, len(observations))
 	for _, o := range observations {
 		if o.State == "open" || o.State == "closed" {
 			samples = append(samples, o.LatencyMs)
 		}
 	}
+	return samples
+}
+
+func latencyStats(samples []float64) LatencyStats {
 	if len(samples) == 0 {
 		return LatencyStats{SampleCount: 0}
 	}
@@ -537,8 +575,12 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 		return nil, fmt.Errorf("%w: %v", ErrCancelled, err)
 	}
 
-	startedAt := time.Now().UTC()
 	totalProbes := len(opts.Targets) * len(opts.Ports)
+	if totalProbes > netscope.MaxProbes {
+		return nil, fmt.Errorf("%d hosts x %d ports exceeds the limit of %d probes: split the scan", len(opts.Targets), len(opts.Ports), netscope.MaxProbes)
+	}
+	inspected := opts.Inspect || opts.Vuln || (opts.Banner && opts.TLS && opts.HTTP)
+	startedAt := time.Now().UTC()
 	var globalCompleted atomic.Int64
 	var progressMu sync.Mutex
 
@@ -555,6 +597,8 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 	}
 
 	hostReports := make([]HostReport, len(opts.Targets))
+	riskInputs := make([]risk.HostInput, len(opts.Targets))
+	hostLatencies := make([][]float64, len(opts.Targets))
 	var nextHost atomic.Int64
 	var wg sync.WaitGroup
 	var firstErr error
@@ -630,10 +674,18 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 						LatencyMs:  o.LatencyMs,
 						Service:    o.Service,
 						Inspection: o.Inspection,
+						Advisories: advisories(o.Vulnerabilities),
 					})
 				}
 
-				hRisk := risk.EvaluateHost(entry.IP, portInputs)
+				hInput := risk.HostInput{Target: entry.IP, Observations: portInputs, PortsTested: len(opts.Ports), Inspected: inspected}
+				riskInputs[idx] = hInput
+				hRisk := risk.EvaluateHost(hInput)
+				latency := computeLatencyStats(obs)
+				hostLatencies[idx] = latencySamples(obs)
+				if len(opts.Ports) > WideScanPorts {
+					obs = openOnly(obs)
+				}
 				scope := entry.Scope
 				if scope == "" {
 					if a, parseErr := netip.ParseAddr(entry.IP); parseErr == nil {
@@ -647,12 +699,13 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 					Scope:      scope,
 					DurationMs: hDuration,
 					Counts:     counts,
-					Latency:    computeLatencyStats(obs),
+					Latency:    latency,
 					Risk: HostRiskBrief{
-						Score:  hRisk.Score,
-						Grade:  hRisk.Grade,
-						Level:  hRisk.Level,
-						Counts: hRisk.Counts,
+						Score:    hRisk.Score,
+						Grade:    hRisk.Grade,
+						Level:    hRisk.Level,
+						Counts:   hRisk.Counts,
+						Coverage: hRisk.Coverage,
 					},
 					VulnerabilitiesCount: vulnTotal,
 					Observations:         obs,
@@ -691,9 +744,7 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 	finishedAt := time.Now().UTC()
 	durationMs := roundMs(finishedAt.Sub(startedAt))
 
-	allObs := make([]Observation, 0, totalProbes)
 	var allVulns []vuln.AdvisoryMatch
-	riskInputs := make([]risk.HostInput, 0, len(hostReports))
 	var osintList []*osint.Report
 	seenOSINT := make(map[*osint.Report]struct{})
 	hostsWithOpen := 0
@@ -713,25 +764,9 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 				osintList = append(osintList, hr.OSINT)
 			}
 		}
-		allObs = append(allObs, hr.Observations...)
-
-		pInputs := make([]risk.PortInput, 0, len(hr.Observations))
 		for _, o := range hr.Observations {
-			if len(o.Vulnerabilities) > 0 {
-				allVulns = append(allVulns, o.Vulnerabilities...)
-			}
-			pInputs = append(pInputs, risk.PortInput{
-				Port:       o.Port,
-				State:      o.State,
-				LatencyMs:  o.LatencyMs,
-				Service:    o.Service,
-				Inspection: o.Inspection,
-			})
+			allVulns = append(allVulns, o.Vulnerabilities...)
 		}
-		riskInputs = append(riskInputs, risk.HostInput{
-			Target:       hr.Target,
-			Observations: pInputs,
-		})
 	}
 
 	rep := &Report{
@@ -770,7 +805,7 @@ func ScanNetwork(ctx context.Context, opts NetworkOptions) (*Report, error) {
 			UnknownPorts:       unknownTotal,
 			Vulnerabilities:    vulnGlobalTotal,
 			DurationMs:         durationMs,
-			Latency:            computeLatencyStats(allObs),
+			Latency:            latencyStats(slices.Concat(hostLatencies...)),
 		},
 		Risk:            risk.EvaluateScan(riskInputs),
 		VulnSummary:     vuln.Summarize(allVulns, opts.CVEOnline),

@@ -123,8 +123,10 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 	r := rep.Risk
 	sep := strings.Repeat("-", 84)
 
-	gradeStr := fmt.Sprintf("%s (%d/100)", r.Grade, r.Score)
+	gradeStr := risk.FormatScore(r.Grade, r.Score)
 	switch {
+	case r.Grade == risk.GradeNone:
+		gradeStr = c.dim(gradeStr)
 	case r.Score >= 88:
 		gradeStr = c.green(c.bold(gradeStr))
 	case r.Score >= 60:
@@ -159,7 +161,7 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 		if h.Hostname != "" {
 			targetLabel = fmt.Sprintf("%s (%s)", h.Target, h.Hostname)
 		}
-		hGrade := fmt.Sprintf("%s (%d/100)", h.Risk.Grade, h.Risk.Score)
+		hGrade := risk.FormatScore(h.Risk.Grade, h.Risk.Score)
 		b.WriteString(fmt.Sprintf(
 			"\nCible: %s [%s] | Posture: %s | %d/%d port(s) ouvert(s) en %.2f ms\n",
 			c.cyan(c.bold(targetLabel)), h.Scope, hGrade, h.Counts.Open, h.Counts.Total, h.DurationMs,
@@ -496,7 +498,7 @@ func FormatMarkdown(rep *scanner.Report) string {
 
 	b.WriteString(fmt.Sprintf("# Rapport d'Audit Réseau - Sentinel Net v%s\n\n", rep.Tool.Version))
 	b.WriteString(fmt.Sprintf("- **Période :** `%s` -> `%s` (%.2f ms)\n", rep.StartedAt, rep.FinishedAt, s.DurationMs))
-	b.WriteString(fmt.Sprintf("- **Posture :** **%s (%d/100)** - risque `%s`\n", r.Grade, r.Score, strings.ToUpper(r.Level)))
+	b.WriteString(fmt.Sprintf("- **Posture :** **%s** - risque `%s`\n", risk.FormatScore(r.Grade, r.Score), strings.ToUpper(r.Level)))
 	b.WriteString(fmt.Sprintf("- **Périmètre :** %d hôte(s), %d port(s)/hôte (%d sondes TCP)\n", s.HostsScanned, s.PortsPerHost, s.TotalProbes))
 	b.WriteString(fmt.Sprintf("- **Résultats :** **%d** ouvert(s), **%d** fermé(s), **%d** inconnu(s)/filtré(s)\n\n", s.OpenPorts, s.ClosedPorts, s.UnknownPorts))
 
@@ -642,7 +644,9 @@ func FormatHTML(rep *scanner.Report) string {
 	s := rep.Summary
 	r := rep.Risk
 	scoreColor := "#10b981"
-	if r.Score < 60 {
+	if r.Grade == risk.GradeNone {
+		scoreColor = "#94a3b8"
+	} else if r.Score < 60 {
 		scoreColor = "#ef4444"
 	} else if r.Score < 88 {
 		scoreColor = "#f59e0b"
@@ -834,7 +838,7 @@ func FormatHTML(rep *scanner.Report) string {
     <div class="mono muted">Durée : %.2f ms | Sondes : %d</div>
   </header>
   <section class="grid">
-    <div class="card"><div class="card-label">Posture</div><div class="card-val" style="color:%s">%s (%d/100)</div><div class="muted">Risque : %s</div></div>
+    <div class="card"><div class="card-label">Posture</div><div class="card-val" style="color:%s">%s</div><div class="muted">%s</div><div class="muted">Risque : %s</div></div>
     <div class="card"><div class="card-label">Ports ouverts</div><div class="card-val" style="color:#10b981">%d</div><div class="muted">%d/%d hôte(s) actifs</div></div>
     <div class="card"><div class="card-label">Constats</div><div class="card-val">%d</div><div class="muted">Crit: %d | Élevé: %d | Moyen: %d</div></div>
     <div class="card"><div class="card-label">Latence RTT moy</div><div class="card-val">%s</div><div class="muted">P95 : %s</div></div>
@@ -882,7 +886,7 @@ func FormatHTML(rep *scanner.Report) string {
 		html.EscapeString(rep.Tool.Version),
 		html.EscapeString(rep.FinishedAt),
 		s.DurationMs, s.TotalProbes,
-		scoreColor, html.EscapeString(r.Grade), r.Score, html.EscapeString(strings.ToUpper(r.Level)),
+		scoreColor, html.EscapeString(risk.FormatScore(r.Grade, r.Score)), html.EscapeString(strings.Join(r.Coverage.Limits, " ")), html.EscapeString(strings.ToUpper(r.Level)),
 		s.OpenPorts, s.HostsWithOpenPorts, s.HostsScanned,
 		r.ActionableFindings, r.Counts.Critical, r.Counts.High, r.Counts.Medium,
 		html.EscapeString(avgRtt), html.EscapeString(p95Rtt),
@@ -908,14 +912,21 @@ func FormatNmap(rep *scanner.Report, openOnly bool) string {
 		}
 		b.WriteString(fmt.Sprintf("\nSentinel Net scan report for %s [scope: %s]\n", hostHeader, h.Scope))
 		b.WriteString(fmt.Sprintf(
-			"Host audit summary: %d/%d open | posture %d/100 (grade %s) | %.2f ms\n",
-			h.Counts.Open, h.Counts.Total, h.Risk.Score, h.Risk.Grade, h.DurationMs,
+			"Host audit summary: %d/%d open | posture %s | %.2f ms\n",
+			h.Counts.Open, h.Counts.Total, risk.FormatScore(h.Risk.Grade, h.Risk.Score), h.DurationMs,
 		))
 
 		collapseNoise := openOnly || (len(h.Observations) > 20 && h.Counts.Open > 0)
+		for _, limit := range h.Risk.Coverage.Limits {
+			b.WriteString("Note: " + limit + "\n")
+		}
+
 		var shown []scanner.Observation
 		hiddenClosed := 0
 		hiddenUnknown := 0
+		if len(h.Observations) < h.Counts.Total {
+			hiddenClosed, hiddenUnknown = h.Counts.Closed, h.Counts.Unknown
+		}
 		for _, o := range h.Observations {
 			if collapseNoise && o.State != "open" {
 				if o.State == "closed" {
@@ -1042,7 +1053,7 @@ func FormatNmap(rep *scanner.Report, openOnly bool) string {
 		}
 	}
 	if len(actionable) > 0 {
-		b.WriteString(fmt.Sprintf("\nSecurity findings (%d): overall posture %d/100 (%s)\n", len(actionable), r.Score, r.Grade))
+		b.WriteString(fmt.Sprintf("\nSecurity findings (%d): overall posture %s\n", len(actionable), risk.FormatScore(r.Grade, r.Score)))
 		for _, f := range actionable {
 			portSuffix := ""
 			if f.Port > 0 {

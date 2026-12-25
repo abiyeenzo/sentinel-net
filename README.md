@@ -119,7 +119,7 @@ sentinel-net -A --vuln 10.0.0.5 --fail-on-severity high -y
 | `--osint` | Ajoute automatiquement la collecte OSINT aux hôtes scannés |
 | `-y`, `--authorized` | Confirme l'autorisation explicite d'auditer la cible (obligatoire en scan actif) |
 | `-F` | Scan rapide (`quick`, 18 ports critiques) |
-| `-p <spec>` / `-p-` | Ports ou plages (`-p 22,80,8000-8050`) ou plage `1-4096` (`-p-`) |
+| `-p <spec>` / `-p-` | Ports ou plages (`-p 22,80,8000-8050`) ou les 65535 ports (`-p-`) |
 | `-P <profil>` | Profil métier (`web`, `database`, `infra`, `containers`, `iot`, `top100`) |
 | `-sV` / `-sC` / `-A` | Versions (`-sV`), TLS + HTTP (`-sC`), ou audit complet + CVE (`-A`) |
 | `-T1` .. `-T5` | Cadence d'exécution (`-T1` prudent a `-T5` local très rapide) |

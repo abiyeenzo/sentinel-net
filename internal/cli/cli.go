@@ -70,7 +70,7 @@ RACCOURCIS RAPIDES (STYLE NMAP):
   <cible>                     IP (192.168.1.1, ::1), CIDR (192.168.1.0/24), plage ou nom d'hôte (-R)
   -y, --authorized            Confirme l'autorisation explicite d'auditer les cibles (OBLIGATOIRE en scan actif)
   -F                          Scan rapide (profil quick : 18 ports critiques)
-  -p <ports>                  Ports ou plages (ex: -p 22,80,443,8000-8050) ou -p- (ports 1-4096)
+  -p <ports>                  Ports ou plages (ex: -p 22,80,443,8000-8050) ou -p- (les 65535 ports)
   --top-ports <N>             Scanner les N ports les plus courants (1 à 95)
   -P, --profile <nom>         Profil métier : quick | web | infra | database | containers | iot | top100
   -sV, --banner               Détection passive des services, versions et bannières TCP
@@ -111,7 +111,7 @@ RÉGLAGES MOTEUR AVANCÉS:
   --retries <0-3>             Nouvelles tentatives sur timeout (défaut: 0)
   --delay-ms <0-5000>         Pause entre sondes en ms (défaut: 0)
   --max-hosts <1-1024>        Plafond d'hôtes analysés (défaut: 256)
-  --max-ports <1-4096>        Plafond de ports par hôte (défaut: 1024)
+  --max-ports <1-65535>       Plafond de ports par hôte (défaut: 65535)
   --no-color                  Désactiver les couleurs ANSI
   -q, --quiet                 Masquer la progression sur stderr
   -V, --version               Afficher la version
@@ -237,7 +237,7 @@ func parseArgs(args []string) (map[string]string, map[string]bool, []string, err
 		}
 		// Compact Nmap flags: -p-, -p22,80, -T0..-T5
 		if tok == "-p-" {
-			vals["ports"] = "1-4096"
+			vals["ports"] = "1-65535"
 			continue
 		}
 		if strings.HasPrefix(tok, "-p") && len(tok) > 2 && !strings.HasPrefix(tok, "--") {
@@ -681,12 +681,10 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 	if err != nil {
 		return 2, err
 	}
-	defMaxPorts := netscope.DefaultMaxPorts
-	if vals["ports"] == "1-4096" || vals["ports"] == "-" {
-		vals["ports"] = "1-4096"
-		defMaxPorts = netscope.HardMaxPorts
+	if vals["ports"] == "-" {
+		vals["ports"] = "1-65535"
 	}
-	maxPorts, err := parseIntOpt(vals, "max-ports", defMaxPorts)
+	maxPorts, err := parseIntOpt(vals, "max-ports", netscope.DefaultMaxPorts)
 	if err != nil {
 		return 2, err
 	}
@@ -746,6 +744,10 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 	selectedPorts, err := netscope.ResolvePortSelection(portsSpec, profileName, maxPorts)
 	if err != nil {
 		return 2, err
+	}
+
+	if len(selectedPorts) > scanner.WideScanPorts && vals["concurrency"] == "" && vals["timing"] == "" {
+		concurrency = scanner.MaxConcurrency
 	}
 
 	showProgress := (ioCfg.StderrTTY || bools["v-flag"]) && !bools["quiet"]
