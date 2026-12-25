@@ -17,9 +17,9 @@ Sentinel Net fonctionne selon le même principe que le couple **Nmap + Zenmap**,
 ### Organisation des sept onglets
 
 1. **Sortie Nmap** : journal en direct et transcription complète au format Nmap (incluant `| vulns:`, le scope affecté, les liens NVD/CVE.org et les lignes `|_ osint-*`).
-2. **Ports / Hôtes** : tableau filtrable par état (`open`, `closed`, `unknown`), port, service, bannière ou presence de CVE.
+2. **Ports / Hôtes** : tableau filtrable par état (`open`, `closed`, `unknown`), port, service, bannière ou présence de CVE.
 3. **Vulnérabilités & CVE** : liste des composants logiciels identifiés (CPE 2.3), sévérité CVSS v3.1, **scope exact des versions affectées** (ex. `>= 8.5p1, < 9.8p1`), **version corrigée**, note sur le rétroportage des paquets Linux et **boutons cliquables directs vers NIST NVD, CVE.org et l'avis éditeur**.
-4. **OSINT & Recon** : poste de reconnaissance dédié permettant de lancer une collecte OSINT sur n'importé quel domaine ou IP (DNS `A/AAAA/MX/NS/TXT/PTR`, posture anti-spoofing `SPF`/`DMARC`, écosystème Cloud/SaaS, sous-domaines issus des journaux de transparence des certificats `crt.sh`, attribution `RDAP`/WHOIS, `ASN` BGP et `security.txt` RFC 9116), avec ciblage en un clic des sous-domaines découverts.
+4. **OSINT & Recon** : poste de reconnaissance dédié permettant de lancer une collecte OSINT sur n'importe quel domaine ou IP (DNS `A/AAAA/MX/NS/TXT/PTR`, posture anti-spoofing `SPF`/`DMARC`, écosystème Cloud/SaaS, sous-domaines issus des journaux de transparence des certificats `crt.sh`, attribution `RDAP`/WHOIS, `ASN` BGP et `security.txt` RFC 9116), avec ciblage en un clic des sous-domaines découverts.
 5. **Topologie** : carte radiale interactive reliant le scanner aux hôtes et à leurs ports ouverts.
 6. **Risques & Drift** : score de posture `/100`, constats `SN-*` et comparaison signée SHA-256 par rapport à une baseline.
 7. **Guide CLI** : modèles de commandes prêts à charger en un clic dans la barre de commande.
@@ -59,14 +59,14 @@ La sous-commande `osint` interroge uniquement des sources publiques (DNS, `crt.s
 # Rapport OSINT complet dans le terminal (domaine, sous-domaine, URL ou IP publique)
 sentinel-net osint exemple.com
 
-# Export JSON structure (sous-domaines CT, enregistrements DNS, SPF/DMARC, RDAP, ASN)
+# Export JSON structuré (sous-domaines CT, enregistrements DNS, SPF/DMARC, RDAP, ASN)
 sentinel-net osint exemple.com -f json -o osint-exemple.json
 
 # Inclure l'inspection légère de surface Web (/.well-known/security.txt, /robots.txt, technologies)
 sentinel-net osint exemple.com --web -y
 ```
 
-### Scan réseau combine à l'OSINT (`--osint`)
+### Scan réseau combiné à l'OSINT (`--osint`)
 
 ```bash
 sentinel-net -A --osint -R exemple.com -oA audit-complet -y
@@ -87,7 +87,7 @@ Modules OSINT exécutés en parallèle :
 | Scanner les ports courants d'un hôte | `nmap 192.168.1.1` | `sentinel-net 192.168.1.1 -y` |
 | Scan rapide (ports essentiels) | `nmap -F 192.168.1.1` | `sentinel-net -F 192.168.1.1 -y` |
 | Scanner des ports précis et plages | `nmap -p 22,80,443,8000-8050 10.0.0.5` | `sentinel-net -p 22,80,443,8000-8050 10.0.0.5 -y` |
-| Scanner les N ports les plus frequents | `nmap --top-ports 25 10.0.0.5` | `sentinel-net --top-ports 25 10.0.0.5 -y` |
+| Scanner les N ports les plus fréquents | `nmap --top-ports 25 10.0.0.5` | `sentinel-net --top-ports 25 10.0.0.5 -y` |
 | Plage étendue 1 à 4096 | `nmap -p 1-4096 10.0.0.5` | `sentinel-net -p- 10.0.0.5 -y` |
 | Identifier les services et bannières | `nmap -sV 10.0.0.5` | `sentinel-net -sV 10.0.0.5 -y` |
 | Vérifier les CVE connues et leur scope | `nmap -sV --script=vuln 10.0.0.5` | `sentinel-net -sV --script=vuln 10.0.0.5 -y` |
@@ -115,7 +115,7 @@ Profils disponibles (`sentinel-net profiles`) : `quick` (`-F`), `top100`, `web`,
 
 | Code sortie | Signification |
 |---|---|
-| `0` | Exécution terminée avec succes |
+| `0` | Exécution terminée avec succès |
 | `2` | Erreur d'arguments ou absence de `-y` / `--authorized` |
 | `3` | Échec d'une règle de politique (`--fail-on-drift` ou `--fail-on-severity` sur constat ou CVE) |
 | `130` | Scan interrompu par l'utilisateur (`Ctrl+C` / `SIGINT` / `SIGTERM`) |

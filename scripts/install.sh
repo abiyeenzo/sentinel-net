@@ -106,7 +106,7 @@ echo "Installation terminée : ${DEST_DIR}/sentinel-net"
 case ":${PATH}:" in
   *":${DEST_DIR}:"*) ;;
   *)
-    echo "Note : ajoutez ${DEST_DIR} à votre PATH pour appeler 'sentinel-net' depuis n'importé quel dossier :"
+    echo "Note : ajoutez ${DEST_DIR} à votre PATH pour appeler 'sentinel-net' depuis n'importe quel dossier :"
     echo "  export PATH=\"${DEST_DIR}:\$PATH\""
     ;;
 esac

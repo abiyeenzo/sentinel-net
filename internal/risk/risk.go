@@ -99,7 +99,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "CleartextRemoteAdmin",
 		Severity:         "critical",
 		Weight:           30,
-		ShortDescription: "Service d'administration distante en clair expose (Telnet / r-services)",
+		ShortDescription: "Service d'administration distante en clair exposé (Telnet / r-services)",
 		Help:             "Désactiver Telnet/rlogin/rsh et imposer SSHv2 avec authentification par clé.",
 	},
 	"SN-CRIT-002": {
@@ -107,7 +107,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "ExposedContainerControlPlane",
 		Severity:         "critical",
 		Weight:           35,
-		ShortDescription: "API de demon conteneur ou orchestrateur exposée sans TLS",
+		ShortDescription: "API de démon conteneur ou orchestrateur exposée sans TLS",
 		Help:             "Ne jamais exposer Docker TCP (2375) ou Kubelet RO (10255) sur le réseau; exiger mTLS et filtrage pare-feu.",
 	},
 	"SN-CRIT-003": {
@@ -115,7 +115,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "ExpiredTLSCertificate",
 		Severity:         "critical",
 		Weight:           25,
-		ShortDescription: "Certificat TLS X.509 expire sur un service actif",
+		ShortDescription: "Certificat TLS X.509 expiré sur un service actif",
 		Help:             "Renouveler le certificat TLS et automatiser la rotation (ACME ou PKI interne).",
 	},
 	"SN-HIGH-001": {
@@ -131,7 +131,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "LateralMovementSurface",
 		Severity:         "high",
 		Weight:           18,
-		ShortDescription: "Protocole de partagé fichier ou RPC sensible aux mouvements latéraux expose",
+		ShortDescription: "Protocole de partage de fichiers ou RPC sensible aux mouvements latéraux exposé",
 		Help:             "Restreindre SMB/RPC/NFS/rsync aux sous-réseaux d'administration autorisés et imposer la signature SMB.",
 	},
 	"SN-HIGH-003": {
@@ -171,8 +171,8 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "UntrustedOrSelfSignedTLS",
 		Severity:         "medium",
 		Weight:           10,
-		ShortDescription: "Certificat TLS auto-signe ou chaîne de certification non validée",
-		Help:             "Déployer un certificat signe par une autorité reconnue ou installer la racine PKI interne.",
+		ShortDescription: "Certificat TLS auto-signé ou chaîne de certification non validée",
+		Help:             "Déployer un certificat signé par une autorité reconnue ou installer la racine PKI interne.",
 	},
 	"SN-MED-003": {
 		ID:               "SN-MED-003",
@@ -203,7 +203,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "VerboseServiceBanner",
 		Severity:         "low",
 		Weight:           4,
-		ShortDescription: "Numéro de version détaillé expose dans les en-têtes ou bannières",
+		ShortDescription: "Numéro de version détaillé exposé dans les en-têtes ou bannières",
 		Help:             "Masquer les versions logicielles exactes (ex: server_tokens off, ServerTokens Prod).",
 	},
 	"SN-INFO-001": {
@@ -211,7 +211,7 @@ var rulesCatalog = map[string]RuleSpec{
 		Name:             "EncryptedServiceInventory",
 		Severity:         "info",
 		Weight:           0,
-		ShortDescription: "Service réseau chiffré actif inventorie",
+		ShortDescription: "Service réseau chiffré actif inventorié",
 		Help:             "Vérifier périodiquement la conformité de l'exposition avec la matrice de flux autorisée.",
 	},
 }
@@ -345,7 +345,7 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 				"SN-CRIT-002", host, port, svc.Label, conf,
 				fmt.Sprintf("Port TCP/%d (%s) ouvert sans couche TLS détectée.", port, svc.Label),
 				"L'exposition directe de Docker (2375), etcd (2379) ou Kubelet RO (10255) permet souvent une compromission de l'hôte.",
-				"Peut correspondre a un demon local écoute uniquement sur 127.0.0.1.",
+				"Peut correspondre à un démon local à l'écoute uniquement sur 127.0.0.1.",
 			))
 		}
 
@@ -379,7 +379,7 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			findings = append(findings, buildFinding(
 				"SN-HIGH-003", host, port, svc.Label, conf,
 				fmt.Sprintf("Port d'administration TCP/%d (%s) ouvert.", port, svc.Label),
-				"Les services RDP, VNC, IPMI et WinRM sont fréquemment cibles par brute-force et exploits pre-auth.",
+				"Les services RDP, VNC, IPMI et WinRM sont fréquemment ciblés par brute-force et exploits pre-auth.",
 				"Acceptable lorsque l'accès réseau est restreint par pare-feu aux seuls bastions.",
 			))
 		}
@@ -388,7 +388,7 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 			findings = append(findings, buildFinding(
 				"SN-HIGH-004", host, port, svc.Label, "medium",
 				fmt.Sprintf("Port OT/IoT TCP/%d (%s) ouvert.", port, svc.Label),
-				"De nombreux protocoles industriels et IoT (Modbus, BACnet, MQTT clair) n'integrent pas d'authentification native.",
+				"De nombreux protocoles industriels et IoT (Modbus, BACnet, MQTT clair) n'intègrent pas d'authentification native.",
 				"Un processus applicatif distinct peut écouter sur ce numéro de port.",
 			))
 		}
@@ -429,15 +429,15 @@ func EvaluateHost(host string, observations []PortInput) HostSummary {
 					findings = append(findings, buildFinding(
 						"SN-MED-003", host, port, svc.Label, "high",
 						fmt.Sprintf("Certificat %q expire dans %d jour(s) (%s).", cert.SubjectCN, cert.DaysRemaining, cert.ValidTo),
-						"Une expiration proche expose le service a une panne TLS.",
-						"Frequent avec les certificats ACME à courte durée si le renouvellement automatique est actif.",
+						"Une expiration proche expose le service à une panne TLS.",
+						"Fréquent avec les certificats ACME à courte durée si le renouvellement automatique est actif.",
 					))
 				}
 
 				if cert.SelfSigned || !insp.TLS.Authorized {
 					reason := "chaîne non vérifiée"
 					if cert.SelfSigned {
-						reason = "certificat auto-signe"
+						reason = "certificat auto-signé"
 					} else if insp.TLS.AuthorizationError != "" {
 						reason = insp.TLS.AuthorizationError
 					}

@@ -1142,7 +1142,7 @@ func evaluateOSINTFindings(rep *Report) []FindingNote {
 			Category:       "dns-integrity",
 			Title:          "DNSSEC non activé sur le domaine (delegationSigned=false)",
 			Evidence:       rep.RDAP.DomainName,
-			Recommendation: "Activer la signature DNSSEC aupres du bureau d'enregistrement et de l'hébergeur DNS.",
+			Recommendation: "Activer la signature DNSSEC auprès du bureau d'enregistrement et de l'hébergeur DNS.",
 		})
 	}
 

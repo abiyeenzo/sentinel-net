@@ -682,7 +682,7 @@
           <option value="vuln_audit">Corrélation CVE &amp; Scope (-sV --vuln -T4)</option>
           <option value="full_osint">Audit Complet + OSINT (-A --osint -R)</option>
           <option value="standard">Scan standard (Top 100 ports)</option>
-          <option value="version">Detection de services (-sV)</option>
+          <option value="version">Détection de services (-sV)</option>
           <option value="web">Audit Serveurs Web &amp; TLS (-P web -sC --vuln)</option>
           <option value="database">Audit Bases de données (-P database -sV --vuln)</option>
           <option value="infra">Audit Infrastructure &amp; Admin (-P infra -A)</option>
@@ -1730,7 +1730,7 @@
     $('osintInput').value = query;
     const activeWeb = $('chkOsintWeb').checked;
     if (activeWeb && !$('chkAuth').checked && query !== '127.0.0.1' && query !== '::1' && query.toLowerCase() !== 'localhost') {
-      showErr("L'option Surface Web active contacte directement la cible : cochez l'autorisation (-y) en haut à droite.");
+      showErr("L'option Surface Web activée contacte directement la cible : cochez l'autorisation (-y) en haut à droite.");
       return;
     }
 

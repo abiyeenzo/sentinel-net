@@ -714,12 +714,12 @@ func FormatHTML(rep *scanner.Report) string {
 		))
 	}
 	if actionableCount == 0 {
-		findingsHTML.WriteString(`<div class="ok-box">Aucun constat de risque critique, élevé, moyen ou faible sur le périmètre analyse.</div>`)
+		findingsHTML.WriteString(`<div class="ok-box">Aucun constat de risque critique, élevé, moyen ou faible sur le périmètre analysé.</div>`)
 	}
 
 	var vulnsHTML strings.Builder
 	if len(rep.Vulnerabilities) == 0 {
-		vulnsHTML.WriteString(`<div class="ok-box">Aucune vulnérabilité CVE connue correlee sur les versions de services détectées.</div>`)
+		vulnsHTML.WriteString(`<div class="ok-box">Aucune vulnérabilité CVE connue corrélée sur les versions de services détectées.</div>`)
 	} else {
 		for _, v := range rep.Vulnerabilities {
 			sevEsc := html.EscapeString(v.Severity)

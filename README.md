@@ -12,7 +12,7 @@
 
 Plateforme autonome d'audit réseau défensif, de **corrélation de vulnérabilités CVE** et de **reconnaissance OSINT** écrite en **Go** (bibliothèque standard uniquement, aucune dépendance externe, aucun runtime à installer). Elle combine une **interface graphique de bureau inspirée de Zenmap** et une **ligne de commande directe inspirée de Nmap**, sur **Windows**, **macOS** et **Linux**.
 
-> **Usage responsable :** tout scan actif exige une confirmation explicite d'autorisation (`-y` ou `--authorized`). N'auditez que des systèmes et périmètres dont vous avez la responsabilite ou l'autorisation écrite.
+> **Usage responsable :** tout scan actif exige une confirmation explicite d'autorisation (`-y` ou `--authorized`). N'auditez que des systèmes et périmètres dont vous avez la responsabilité ou l'autorisation écrite.
 
 ---
 

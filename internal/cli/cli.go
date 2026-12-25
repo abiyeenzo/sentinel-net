@@ -71,7 +71,7 @@ RACCOURCIS RAPIDES (STYLE NMAP):
   -y, --authorized            Confirme l'autorisation explicite d'auditer les cibles (OBLIGATOIRE en scan actif)
   -F                          Scan rapide (profil quick : 18 ports critiques)
   -p <ports>                  Ports ou plages (ex: -p 22,80,443,8000-8050) ou -p- (ports 1-4096)
-  --top-ports <N>             Scanné les N ports les plus courants (1 à 95)
+  --top-ports <N>             Scanner les N ports les plus courants (1 à 95)
   -P, --profile <nom>         Profil métier : quick | web | infra | database | containers | iot | top100
   -sV, --banner               Détection passive des services, versions et bannières TCP
   -sC                         Audit non-intrusif des certificats TLS X.509 et en-têtes HTTP
@@ -91,7 +91,7 @@ RECONNAISSANCE OSINT DÉDIÉE:
 
 SORTIES ET RAPPORTS:
   -oN <fichier>               Enregistrer le rapport texte style Nmap (inclut |_ vulns: et liens CVE)
-  -oJ <fichier>               Enregistrer le rapport JSON structure
+  -oJ <fichier>               Enregistrer le rapport JSON structuré
   -oS <fichier>               Enregistrer le rapport SARIF 2.1.0 (règles de posture + CVE)
   -oM <fichier>               Enregistrer le rapport Markdown
   -oH, --report-html <f>      Générer un rapport HTML visuel autonome avec liens CVE cliquables
@@ -100,7 +100,7 @@ SORTIES ET RAPPORTS:
   -o, --output <fichier>      Écrire la sortie principale dans un fichier
 
 SUIVI DE DÉRIVE (BASELINE) ET RÈGLES CI:
-  --save-baseline <fichier>   Enregistrer un snapshot signe SHA-256
+  --save-baseline <fichier>   Enregistrer un snapshot avec empreinte SHA-256
   --compare <fichier>         Comparer le scan courant avec une baseline existante
   --fail-on-drift             Retourner le code 3 si l'exposition a changé
   --fail-on-severity <niv>    Retourner le code 3 si constat ou CVE >= critical | high | medium | low
@@ -110,7 +110,7 @@ RÉGLAGES MOTEUR AVANCÉS:
   -c, --concurrency <1-128>   Sondes parallèles max (défaut: 24)
   --retries <0-3>             Nouvelles tentatives sur timeout (défaut: 0)
   --delay-ms <0-5000>         Pause entre sondes en ms (défaut: 0)
-  --max-hosts <1-1024>        Plafond d'hôtes analyses (défaut: 256)
+  --max-hosts <1-1024>        Plafond d'hôtes analysés (défaut: 256)
   --max-ports <1-4096>        Plafond de ports par hôte (défaut: 1024)
   --no-color                  Désactiver les couleurs ANSI
   -q, --quiet                 Masquer la progression sur stderr

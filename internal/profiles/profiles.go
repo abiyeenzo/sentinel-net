@@ -44,7 +44,7 @@ var catalog = map[string]Profile{
 	"infra": {
 		ID:          "infra",
 		Name:        "Infrastructure et Active Directory",
-		Description: "Annuaires, partagé SMB/NFS, RPC, gestion hors-bande IPMI, hyperviseurs et administration.",
+		Description: "Annuaires, partage SMB/NFS, RPC, gestion hors-bande IPMI, hyperviseurs et administration.",
 		Ports:       []int{21, 22, 23, 25, 53, 88, 111, 135, 139, 161, 389, 445, 464, 514, 623, 636, 873, 902, 2049, 3260, 3268, 3269, 3389, 5900, 5985, 5986, 8006},
 	},
 	"database": {
