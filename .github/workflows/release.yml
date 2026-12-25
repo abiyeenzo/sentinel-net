@@ -35,7 +35,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
 
-          $version = "1.3.0"
+          $version = "1.4.0"
           if ($env:GITHUB_REF_NAME -match "^v(\d+\.\d+\.\d+.*)") {
             $version = $Matches[1]
           }
@@ -147,7 +147,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
 
-          VERSION="1.3.0"
+          VERSION="1.4.0"
           if [[ "${GITHUB_REF_NAME}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*) ]]; then
             VERSION="${BASH_REMATCH[1]}"
           fi
@@ -237,7 +237,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
 
-          VERSION="1.3.0"
+          VERSION="1.4.0"
           if [[ "${GITHUB_REF_NAME}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*) ]]; then
             VERSION="${BASH_REMATCH[1]}"
           fi

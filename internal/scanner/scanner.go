@@ -505,6 +505,7 @@ func advisories(matches []vuln.AdvisoryMatch) []risk.Advisory {
 			Product:     m.Product,
 			Severity:    m.Severity,
 			Unconfirmed: m.Confidence == "distro-backport-possible",
+			Exploited:   m.KnownExploited,
 		})
 	}
 	return out

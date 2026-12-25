@@ -21,7 +21,7 @@ Sentinel Net fonctionne selon le même principe que le couple **Nmap + Zenmap**,
 3. **Vulnérabilités & CVE** : liste des composants logiciels identifiés (CPE 2.3), sévérité CVSS v3.1, **scope exact des versions affectées** (ex. `>= 8.5p1, < 9.8p1`), **version corrigée**, note sur le rétroportage des paquets Linux et **boutons cliquables directs vers NIST NVD, CVE.org et l'avis éditeur**.
 4. **OSINT & Recon** : poste de reconnaissance dédié permettant de lancer une collecte OSINT sur n'importe quel domaine ou IP (DNS `A/AAAA/MX/NS/TXT/PTR`, posture anti-spoofing `SPF`/`DMARC`, écosystème Cloud/SaaS, sous-domaines issus des journaux de transparence des certificats `crt.sh`, attribution `RDAP`/WHOIS, `ASN` BGP et `security.txt` RFC 9116), avec ciblage en un clic des sous-domaines découverts.
 5. **Topologie** : carte radiale interactive reliant le scanner aux hôtes et à leurs ports ouverts.
-6. **Risques & Drift** : score de posture `/100`, constats `SN-*` et comparaison signée SHA-256 par rapport à une baseline.
+6. **Risques & Drift** : score de posture `/100`, constats `SN-*` et comparaison avec empreinte SHA-256 par rapport à une baseline.
 7. **Guide CLI** : modèles de commandes prêts à charger en un clic dans la barre de commande.
 
 ---
@@ -119,3 +119,36 @@ Profils disponibles (`sentinel-net profiles`) : `quick` (`-F`), `top100`, `web`,
 | `2` | Erreur d'arguments ou absence de `-y` / `--authorized` |
 | `3` | Échec d'une règle de politique (`--fail-on-drift` ou `--fail-on-severity` sur constat ou CVE) |
 | `130` | Scan interrompu par l'utilisateur (`Ctrl+C` / `SIGINT` / `SIGTERM`) |
+
+## 6. Base CVE hors ligne
+
+Une base NVD et CISA KEV est intégrée au binaire. `sentinel-net update-db` l'actualise depuis les sources officielles et ajoute les correctifs Debian et Ubuntu (deux à trois minutes, quelques secondes avec une clé dans `NVD_API_KEY`). C'est la seule étape qui demande Internet : les scans restent hors ligne.
+
+Pour une machine isolée, générez la base ailleurs puis copiez-la :
+
+```bash
+sentinel-net update-db --cve-db cve.json.gz
+sentinel-net -A --vuln --cve-db cve.json.gz 10.0.0.5 -y
+```
+
+| Confiance | Signification |
+|---|---|
+| `package-verified` | La distribution confirme que ce paquet précis est vulnérable |
+| `banner-version` | La version annoncée est dans la plage affectée |
+| `distro-backport-possible` | À vérifier : correctif peut-être rétroporté, ou plateforme particulière. Compte pour moitié dans la note |
+| `protocol-verified` | Constaté pendant la négociation TLS |
+
+La révision exacte du paquet n'est connue que si la bannière l'annonce (OpenSSH et PHP sur Debian et Ubuntu). Les CVE déjà corrigées par ce paquet sont écartées et listées dans le champ `patched` du rapport JSON.
+
+## 7. Lire la note
+
+La note ne vaut que pour ce qui a été testé :
+
+| Couverture | Note maximale |
+|---|---|
+| 65535 ports et services inspectés (`-p- -A --vuln`) | 100 (A+) |
+| Au moins 100 ports, services inspectés | 94 (A) |
+| Moins de 100 ports, ou services non inspectés | 87 (B) |
+| Aucun port n'a répondu | N/D |
+
+Sources des données : [NVD](https://nvd.nist.gov/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [OSV](https://osv.dev/). Ce produit utilise les données de l'API NVD mais n'est ni approuvé ni certifié par la NVD.

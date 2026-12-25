@@ -14,6 +14,7 @@ import (
 	"github.com/abiyeenzo/sentinel-net/internal/osint"
 	"github.com/abiyeenzo/sentinel-net/internal/risk"
 	"github.com/abiyeenzo/sentinel-net/internal/scanner"
+	"github.com/abiyeenzo/sentinel-net/internal/vuln"
 )
 
 // Options controls report output rendering.
@@ -41,6 +42,14 @@ func (p ansiPalette) green(s string) string  { return p.wrap("32", s) }
 func (p ansiPalette) yellow(s string) string { return p.wrap("33", s) }
 func (p ansiPalette) red(s string) string    { return p.wrap("31", s) }
 func (p ansiPalette) blue(s string) string   { return p.wrap("34", s) }
+
+func exploitedNote(v vuln.AdvisoryMatch) string {
+	note := "Exploitée activement (CISA KEV, " + v.ExploitedSince + ")"
+	if v.Ransomware {
+		note += ", utilisée par des rançongiciels"
+	}
+	return note
+}
 
 func padRight(s string, width int) string {
 	n := utf8.RuneCountInString(s)
@@ -266,6 +275,9 @@ func FormatTable(rep *scanner.Report, color, openOnly bool) string {
 			b.WriteString(fmt.Sprintf("                  Scope affecté : %s%s\n", v.AffectedScope, fixNote))
 			b.WriteString(fmt.Sprintf("                  Lien NVD      : %s\n", v.NVDURL))
 			b.WriteString(fmt.Sprintf("                  Lien CVE.org  : %s\n", v.CVEOrgURL))
+			if v.KnownExploited {
+				b.WriteString("                  " + c.red(exploitedNote(v)) + "\n")
+			}
 			if v.BackportCaveat != "" {
 				b.WriteString(fmt.Sprintf("                  Note          : %s\n", c.dim(v.BackportCaveat)))
 			}
@@ -446,14 +458,15 @@ func FormatSARIF(rep *scanner.Report) (string, error) {
 				},
 			},
 			Properties: map[string]any{
-				"host":          v.Host,
-				"port":          v.Port,
-				"cve":           v.CVE,
-				"cvss":          v.CVSS,
-				"affectedScope": v.AffectedScope,
-				"fixedVersion":  v.FixedVersion,
-				"nvdUrl":        v.NVDURL,
-				"cveOrgUrl":     v.CVEOrgURL,
+				"host":           v.Host,
+				"port":           v.Port,
+				"cve":            v.CVE,
+				"cvss":           v.CVSS,
+				"affectedScope":  v.AffectedScope,
+				"fixedVersion":   v.FixedVersion,
+				"nvdUrl":         v.NVDURL,
+				"cveOrgUrl":      v.CVEOrgURL,
+				"knownExploited": v.KnownExploited,
 			},
 		})
 	}
@@ -740,8 +753,11 @@ func FormatHTML(rep *scanner.Report) string {
 				fixStr = fmt.Sprintf(` | <strong>Version corrigée :</strong> <span class="mono">%s</span>`, html.EscapeString(v.FixedVersion))
 			}
 			caveatHTML := ""
+			if v.KnownExploited {
+				caveatHTML = fmt.Sprintf(`<p style="color:#ef4444;font-weight:600">%s</p>`, html.EscapeString(exploitedNote(v)))
+			}
 			if v.BackportCaveat != "" {
-				caveatHTML = fmt.Sprintf(`<p class="muted">%s</p>`, html.EscapeString(v.BackportCaveat))
+				caveatHTML += fmt.Sprintf(`<p class="muted">%s</p>`, html.EscapeString(v.BackportCaveat))
 			}
 			vulnsHTML.WriteString(fmt.Sprintf(`
 		<div class="finding sev-%s">

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -33,6 +34,12 @@ type Component struct {
 	DistroHint string `json:"distroHint,omitempty"`
 	CPE        string `json:"cpe"`
 	Source     string `json:"source"`
+	// Distribution package behind the banner, when it states its exact revision.
+	Release        string `json:"release,omitempty"`
+	Package        string `json:"package,omitempty"`
+	PackageVersion string `json:"packageVersion,omitempty"`
+	// Patched lists CVEs matching the upstream version but fixed in this package.
+	Patched []string `json:"patched,omitempty"`
 }
 
 // AdvisoryMatch describes a potential CVE affecting an observed service or TLS configuration.
@@ -50,6 +57,9 @@ type AdvisoryMatch struct {
 	CWE             string          `json:"cwe,omitempty"`
 	Confidence      string          `json:"confidence"`
 	BackportCaveat  string          `json:"backportCaveat,omitempty"`
+	KnownExploited  bool            `json:"knownExploited,omitempty"`
+	ExploitedSince  string          `json:"exploitedSince,omitempty"`
+	Ransomware      bool            `json:"ransomware,omitempty"`
 	Host            string          `json:"host"`
 	Port            int             `json:"port"`
 	Service         string          `json:"service"`
@@ -70,6 +80,9 @@ type Summary struct {
 	Low        int     `json:"low"`
 	MaxCVSS    float64 `json:"maxCvss"`
 	OnlineUsed bool    `json:"onlineUsed,omitempty"`
+	Exploited  int     `json:"exploited"`
+	// DatabaseDate is the date of the offline CVE database used for the scan.
+	DatabaseDate string `json:"databaseDate,omitempty"`
 }
 
 type versionRange struct {
@@ -748,7 +761,7 @@ func ExtractComponents(svc services.ServiceInfo, insp *inspector.Result) []Compo
 			}
 			seen[key] = struct{}{}
 			cpe := fmt.Sprintf("cpe:2.3:a:%s:%s:%s:*:*:*:*:*:*:*", m.vendor, m.product, strings.ToLower(ver))
-			comps = append(comps, Component{
+			comp := Component{
 				Vendor:     m.vendor,
 				Product:    m.product,
 				Display:    m.display,
@@ -756,7 +769,12 @@ func ExtractComponents(svc services.ServiceInfo, insp *inspector.Result) []Compo
 				DistroHint: distro,
 				CPE:        cpe,
 				Source:     item.src,
-			})
+			}
+			if pkg := parseDistroPackage(m.product, item.text); pkg != nil {
+				comp.Release, comp.Package, comp.PackageVersion = pkg.Release, pkg.Name, pkg.Version
+			}
+			comp.Patched = patchedCVEs(comp)
+			comps = append(comps, comp)
 		}
 	}
 	return comps
@@ -784,6 +802,10 @@ func MatchPort(host string, port int, svc services.ServiceInfo, insp *inspector.
 			if !matchesRanges(comp.Version, entry.ranges) {
 				continue
 			}
+			status, note := packageStatus(comp, entry.cve)
+			if status == statusPatched {
+				continue
+			}
 			if _, dup := seen[entry.cve]; dup {
 				continue
 			}
@@ -801,6 +823,11 @@ func MatchPort(host string, port int, svc services.ServiceInfo, insp *inspector.
 				}
 			}
 
+			if status != statusVulnerable && platformSpecific(comp, entry.cve) {
+				confidence, caveat = "distro-backport-possible", platformNote
+			} else if status == statusVulnerable || status == statusUnfixed {
+				confidence, caveat = confidencePackage, note
+			}
 			out = append(out, AdvisoryMatch{
 				CVE:             entry.cve,
 				Title:           entry.title,
@@ -826,6 +853,10 @@ func MatchPort(host string, port int, svc services.ServiceInfo, insp *inspector.
 				References:      buildRefs(entry.cve, entry.displayProduct, entry.vendorURL),
 			})
 		}
+	}
+
+	for _, comp := range comps {
+		out = appendDBMatches(out, seen, comp, host, port, svc)
 	}
 
 	// Protocol-verified cryptographic vulnerabilities on live TLS handshakes
@@ -944,6 +975,7 @@ func MatchPort(host string, port int, svc services.ServiceInfo, insp *inspector.
 		}
 	}
 
+	markExploited(out)
 	sortMatches(out)
 	return out
 }
@@ -965,6 +997,9 @@ func sevRank(sev string) int {
 
 func sortMatches(list []AdvisoryMatch) {
 	sort.Slice(list, func(i, j int) bool {
+		if list[i].KnownExploited != list[j].KnownExploited {
+			return list[i].KnownExploited
+		}
 		ri, rj := sevRank(list[i].Severity), sevRank(list[j].Severity)
 		if ri != rj {
 			return ri > rj
@@ -985,8 +1020,14 @@ func sortMatches(list []AdvisoryMatch) {
 // Summarize computes aggregate counts and maximum CVSS across a slice of CVE matches.
 func Summarize(matches []AdvisoryMatch, onlineUsed bool) Summary {
 	s := Summary{OnlineUsed: onlineUsed}
+	if db := ActiveDB(); !db.UpdatedAt.IsZero() {
+		s.DatabaseDate = db.UpdatedAt.Format("2006-01-02")
+	}
 	for _, m := range matches {
 		s.Total++
+		if m.KnownExploited {
+			s.Exploited++
+		}
 		if m.CVSS > s.MaxCVSS {
 			s.MaxCVSS = m.CVSS
 		}
@@ -1078,7 +1119,7 @@ func LookupOnlineNVD(ctx context.Context, host string, port int, svc services.Se
 			cancel()
 			continue
 		}
-		req.Header.Set("User-Agent", "Sentinel-Net-Defensive-Scanner/1.2")
+		req.Header.Set("User-Agent", "sentinel-net")
 
 		resp, err := client.Do(req)
 		if err != nil {
@@ -1102,7 +1143,7 @@ func LookupOnlineNVD(ctx context.Context, host string, port int, svc services.Se
 			if cveID == "" {
 				continue
 			}
-			if _, ok := seen[cveID]; ok {
+			if _, ok := seen[cveID]; ok || slices.Contains(comp.Patched, cveID) {
 				continue
 			}
 			seen[cveID] = struct{}{}
@@ -1169,6 +1210,7 @@ func LookupOnlineNVD(ctx context.Context, host string, port int, svc services.Se
 		}
 	}
 
+	markExploited(merged)
 	sortMatches(merged)
 	return merged
 }

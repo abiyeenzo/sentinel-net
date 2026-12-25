@@ -22,11 +22,12 @@ import (
 	"github.com/abiyeenzo/sentinel-net/internal/profiles"
 	"github.com/abiyeenzo/sentinel-net/internal/report"
 	"github.com/abiyeenzo/sentinel-net/internal/scanner"
+	"github.com/abiyeenzo/sentinel-net/internal/vuln"
 	"github.com/abiyeenzo/sentinel-net/internal/web"
 )
 
 // Version is set at compile time via -ldflags "-X github.com/abiyeenzo/sentinel-net/internal/cli.Version=...".
-var Version = "1.3.0"
+var Version = "1.4.0"
 
 // IO encapsulates CLI streams and terminal capabilities for clean testing.
 type IO struct {
@@ -63,6 +64,7 @@ USAGE:
   %s gui
   %s interfaces [--json]
   %s profiles [--json]
+  sentinel-net update-db                Actualiser la base CVE hors ligne (NVD, CISA KEV, Debian, Ubuntu)
   %s diff <baseline.json> <courant.json> [--format <json|table|markdown>] [--fail-on-drift]
   %s serve [--host 127.0.0.1] [--port 3000] [--allow-remote]
 
@@ -101,6 +103,7 @@ SORTIES ET RAPPORTS:
 
 SUIVI DE DÉRIVE (BASELINE) ET RÈGLES CI:
   --save-baseline <fichier>   Enregistrer un snapshot avec empreinte SHA-256
+  --cve-db <fichier>          Utiliser cette base CVE hors ligne
   --compare <fichier>         Comparer le scan courant avec une baseline existante
   --fail-on-drift             Retourner le code 3 si l'exposition a changé
   --fail-on-severity <niv>    Retourner le code 3 si constat ou CVE >= critical | high | medium | low
@@ -158,6 +161,7 @@ var valueFlags = map[string]string{
 	"-oA":                "out-all",
 	"--save-baseline":    "save-baseline",
 	"--compare":          "compare",
+	"--cve-db":           "cve-db",
 	"--fail-on-severity": "fail-on-severity",
 	"--script":           "script",
 	"--host":             "host",
@@ -187,6 +191,7 @@ var boolFlags = map[string]string{
 	"--osint":         "osint",
 	"--web":           "web",
 	"--allow-remote":  "allow-remote",
+	"--embed":         "embed",
 	"--json":          "json",
 	"--nmap":          "nmap-fmt",
 	"--open":          "open",
@@ -415,6 +420,8 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 		case "scan":
 			sub = "scan"
 			posTargets = pos[1:]
+		case "update-db":
+			sub = "update-db"
 		case "osint", "recon":
 			sub = "osint"
 			posTargets = pos[1:]
@@ -425,14 +432,24 @@ func runInner(parentCtx context.Context, argv []string, ioCfg IO) (int, error) {
 				sub = "scan"
 				posTargets = pos
 			} else {
-				return 2, fmt.Errorf("unknown command %q (expected target IP/CIDR or command: scan, osint, gui, interfaces, profiles, diff, serve)", pos[0])
+				return 2, fmt.Errorf("unknown command %q (expected target IP/CIDR or command: scan, osint, update-db, gui, interfaces, profiles, diff, serve)", pos[0])
 			}
 		}
 	}
 
 	useColor := ioCfg.StdoutTTY && !bools["no-color"] && os.Getenv("NO_COLOR") == ""
 
+	if path := vals["cve-db"]; path != "" && sub != "update-db" {
+		db, err := vuln.ReadDB(path)
+		if err != nil {
+			return 2, err
+		}
+		vuln.UseDB(db)
+	}
+
 	switch sub {
+	case "update-db":
+		return updateDB(ctx, vals["cve-db"], bools["embed"], ioCfg)
 	case "osint":
 		target := vals["target"]
 		if target == "" && len(posTargets) > 0 {

@@ -1588,6 +1588,7 @@
 
         <div style="font-size:0.81rem;margin:0.35rem 0;">${esc(v.summary)}</div>
         <div style="font-size:0.79rem;color:#cbd5e1;"><strong>Remediation :</strong> ${esc(v.remediation)}</div>
+        ${v.knownExploited ? `<div style="font-size:0.78rem;color:var(--red);font-weight:600;margin-top:0.25rem;">Exploitée activement (CISA KEV, ${esc(v.exploitedSince)})${v.ransomware ? ', utilisée par des rançongiciels' : ''}</div>` : ''}
         ${v.backportCaveat ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:0.25rem;">Note de vérification : ${esc(v.backportCaveat)}</div>` : ''}
 
         <div class="cve-links-row">

@@ -1,5 +1,21 @@
 # Journal des versions
 
+## 1.4.0
+
+### Ajouts
+
+- `-p-` teste les 65535 ports TCP (4096 auparavant).
+- Base CVE hors ligne issue de la NVD et du catalogue CISA KEV, actualisable avec `update-db`.
+- Les failles exploitées activement sont signalées et classées en premier.
+- Correctifs Debian et Ubuntu pris en compte pour OpenSSH et PHP : un paquet corrigé n'est plus signalé.
+
+### Modifications
+
+- La note tient compte des CVE et de la couverture du scan. Elle peut donc baisser par rapport à la 1.3.0 sans changement sur le réseau.
+- Un hôte muet reçoit « N/D » et ne fait plus monter la note globale.
+- Au-delà de 4096 ports, les rapports ne détaillent que les ports ouverts.
+- Un scan est limité à 5 millions de sondes.
+
 ## 1.3.0
 
 ### Sécurité

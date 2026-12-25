@@ -61,10 +61,10 @@ curl -fsSL https://raw.githubusercontent.com/abiyeenzo/sentinel-net/main/scripts
 
 ### Linux (Debian / Ubuntu / Kali & binaires statiques)
 
-1. **Paquet bureau & CLI `.deb` (`sentinel-net_1.3.0_amd64.deb` ou `arm64.deb`)** :
+1. **Paquet bureau & CLI `.deb` (`sentinel-net_1.4.0_amd64.deb` ou `arm64.deb`)** :
 
 ```bash
-sudo apt install ./sentinel-net_1.3.0_amd64.deb
+sudo apt install ./sentinel-net_1.4.0_amd64.deb
 ```
 
 2. **Installation rapide toutes distributions** :
