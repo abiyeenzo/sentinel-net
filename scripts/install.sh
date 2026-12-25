@@ -12,7 +12,7 @@ case "$uname_s" in
   Linux*)  OS="linux" ;;
   Darwin*) OS="darwin" ;;
   *)
-    echo "Erreur : systeme non supporte par ce script ($uname_s). Utilisez install.ps1 sous Windows." >&2
+    echo "Erreur : système non supporté par ce script ($uname_s). Utilisez install.ps1 sous Windows." >&2
     exit 1
     ;;
 esac
@@ -22,7 +22,7 @@ case "$uname_m" in
   x86_64|amd64)  ARCH="amd64" ;;
   aarch64|arm64) ARCH="arm64" ;;
   *)
-    echo "Erreur : architecture processeur non supportee ($uname_m)." >&2
+    echo "Erreur : architecture processeur non supportée ($uname_m)." >&2
     exit 1
     ;;
 esac
@@ -52,12 +52,12 @@ fetch_file() {
   elif command -v wget >/dev/null 2>&1; then
     wget -qO "$dst" "$src"
   else
-    echo "Erreur : curl ou wget est requis pour le telechargement." >&2
+    echo "Erreur : curl ou wget est requis pour le téléchargement." >&2
     exit 1
   fi
 }
 
-echo "Telechargement de ${ASSET} depuis GitHub Releases..."
+echo "Téléchargement de ${ASSET} depuis GitHub Releases..."
 fetch_file "${BASE_URL}/${ASSET}" "${TMP_DIR}/${ASSET}"
 fetch_file "${BASE_URL}/SHA256SUMS.txt" "${TMP_DIR}/SHA256SUMS.txt"
 
@@ -72,12 +72,12 @@ if command -v sha256sum >/dev/null 2>&1; then
 elif command -v shasum >/dev/null 2>&1; then
   ACTUAL_HASH="$(shasum -a 256 "${TMP_DIR}/${ASSET}" | awk '{ print $1 }')"
 else
-  ACTUAL_HASH="$EXPECTED_HASH"
-  echo "Avertissement : ni sha256sum ni shasum n'est disponible, verification ignoree." >&2
+  echo "Erreur : sha256sum ou shasum est requis pour vérifier le téléchargement." >&2
+  exit 1
 fi
 
 if [ "$ACTUAL_HASH" != "$EXPECTED_HASH" ]; then
-  echo "Erreur : echec de verification SHA-256 (attendu=${EXPECTED_HASH}, recu=${ACTUAL_HASH})." >&2
+  echo "Erreur : échec de vérification SHA-256 (attendu=${EXPECTED_HASH}, reçu=${ACTUAL_HASH})." >&2
   exit 1
 fi
 
@@ -100,13 +100,13 @@ if [ "$OS" = "darwin" ] && command -v xattr >/dev/null 2>&1; then
   xattr -d com.apple.quarantine "${DEST_DIR}/sentinel-net" 2>/dev/null || true
 fi
 
-echo "Installation terminee : ${DEST_DIR}/sentinel-net"
+echo "Installation terminée : ${DEST_DIR}/sentinel-net"
 "${DEST_DIR}/sentinel-net" --version || true
 
 case ":${PATH}:" in
   *":${DEST_DIR}:"*) ;;
   *)
-    echo "Note : ajoutez ${DEST_DIR} a votre PATH pour appeler 'sentinel-net' depuis n'importe quel dossier :"
+    echo "Note : ajoutez ${DEST_DIR} à votre PATH pour appeler 'sentinel-net' depuis n'importé quel dossier :"
     echo "  export PATH=\"${DEST_DIR}:\$PATH\""
     ;;
 esac

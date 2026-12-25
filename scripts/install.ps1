@@ -10,7 +10,7 @@ $ArchRaw = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.T
 switch ($ArchRaw) {
     "x64"   { $Arch = "amd64" }
     "arm64" { $Arch = "arm64" }
-    default { throw "Architecture Windows non supportee : $ArchRaw" }
+    default { throw "Architecture Windows non supportée : $ArchRaw" }
 }
 
 $Asset = "sentinel-net-windows-$Arch.exe"
@@ -31,7 +31,7 @@ try {
     $TmpExe = Join-Path $TempDir $Asset
     $TmpSums = Join-Path $TempDir "SHA256SUMS.txt"
 
-    Write-Host "Telechargement de $Asset depuis GitHub Releases..."
+    Write-Host "Téléchargement de $Asset depuis GitHub Releases..."
     Invoke-WebRequest -Uri "$BaseUrl/$Asset" -OutFile $TmpExe -UseBasicParsing
     Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS.txt" -OutFile $TmpSums -UseBasicParsing
 
@@ -42,7 +42,7 @@ try {
     $ExpectedHash = ($ExpectedLine -split "\s+")[0].ToLowerInvariant()
     $ActualHash = (Get-FileHash -Path $TmpExe -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($ActualHash -ne $ExpectedHash) {
-        throw "Echec de verification SHA-256 (attendu=$ExpectedHash, recu=$ActualHash)."
+        throw "Échec de vérification SHA-256 (attendu=$ExpectedHash, reçu=$ActualHash)."
     }
 
     $DestExe = Join-Path $InstallDir "sentinel-net.exe"
@@ -58,7 +58,7 @@ try {
         $env:Path = "$env:Path;$InstallDir"
     }
 
-    # Creation du raccourci dans le menu Demarrer
+    # Création du raccourci dans le menu Démarrer
     $StartMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Sentinel Net"
     New-Item -ItemType Directory -Force -Path $StartMenuDir | Out-Null
     $WshShell = New-Object -ComObject WScript.Shell
@@ -67,12 +67,12 @@ try {
     $Shortcut.Arguments = "gui"
     $Shortcut.WorkingDirectory = $InstallDir
     $Shortcut.IconLocation = "$DestExe,0"
-    $Shortcut.Description = "Sentinel Net - Console d'audit reseau defensif"
+    $Shortcut.Description = "Sentinel Net - Console d'audit réseau défensif"
     $Shortcut.Save()
 
-    Write-Host "Installation terminee : $DestExe"
+    Write-Host "Installation terminée : $DestExe"
     & $DestExe --version
-    Write-Host "Tapez 'sentinel-net --help' dans un terminal ou lancez 'Sentinel Net' depuis le menu Demarrer."
+    Write-Host "Tapez 'sentinel-net --help' dans un terminal ou lancez 'Sentinel Net' depuis le menu Démarrer."
 } finally {
     Remove-Item -Recurse -Force -Path $TempDir -ErrorAction SilentlyContinue
 }
