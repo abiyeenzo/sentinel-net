@@ -1,0 +1,39 @@
+# Journal des versions
+
+## 1.3.0
+
+### Sécurité
+
+- Console locale : un site ouvert dans le navigateur pouvait lancer des scans via `127.0.0.1` (CSRF, DNS rebinding). Les en-têtes `Host`, `Origin` et `Content-Type` sont maintenant vérifiés.
+- `serve` et `gui` refusent d'écouter hors de la machine locale sans `--allow-remote`.
+- `install.sh` s'arrête si l'empreinte SHA-256 ne peut pas être vérifiée.
+- Les liens des rapports et de l'interface sont limités à HTTP et HTTPS.
+- Binaires compilés avec la version stable de Go et accompagnés d'une attestation de provenance.
+
+### Corrections
+
+- Export et comparaison de rapports de plus de 2 Mio depuis l'interface.
+- Les erreurs d'export s'affichent au lieu d'être ignorées.
+- Colonnes alignées dans les tableaux contenant des accents.
+
+### Modifications
+
+- Accents rétablis dans l'interface, l'aide, les rapports et la documentation.
+- CI : contrôle de `gofmt` et `govulncheck`.
+
+### À noter
+
+- Un déploiement qui utilise `--host 0.0.0.0` (conteneur, serveur) doit ajouter `--allow-remote`.
+- Derrière un proxy, l'en-tête `Host` transmis doit être une adresse IP ou `localhost`.
+
+## 1.2.0
+
+Corrélation CVE avec versions affectées et liens officiels, reconnaissance OSINT.
+
+## 1.1.0
+
+Interface graphique de bureau, options de type Nmap, guide CLI.
+
+## 1.0.0
+
+Réécriture en Go, installateurs Windows, macOS et Linux.
